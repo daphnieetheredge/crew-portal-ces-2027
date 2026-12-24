@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crew Portal">
+<title>Crew Portal — CES 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f172a;color:#e2e8f0}
+header{background:#1e293b;padding:14px 16px;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:22px}h2{font-size:19px;margin:14px 0 8px}h3{margin:12px 0 6px}
+main{max-width:860px;margin:0 auto;padding:14px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:12px 0}
+.big{font-size:26px;font-weight:800}.muted{color:#94a3b8}.red{color:#f87171}.green{color:#4ade80}.amber{color:#fbbf24}
+label{display:block;margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:17px}
+button{padding:14px 18px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:17px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#334155}button.good{background:#16a34a}button.warn{background:#d97706}button.bad{background:#dc2626}button:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#334155;font-size:13px;margin:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #334155;padding:8px;text-align:left;vertical-align:top}
+.sugg{background:#0f172a;border:1px solid #475569;border-radius:10px;overflow:hidden}
+.sugg div{padding:12px;border-bottom:1px solid #1e293b;cursor:pointer;font-size:17px}
+canvas.sig{background:#fff;border-radius:10px;width:100%;height:160px;touch-action:none}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:16px}.chk input{width:24px;height:24px}
+pre{white-space:pre-wrap;background:#0f172a;padding:12px;border-radius:10px}
+@media print{body{background:#fff;color:#000}header,.noprint{display:none}.card{border:1px solid #999;background:#fff;color:#000}}
+</style></head><body>
+<header><h1>🦺 Crew Portal</h1><div class="muted" id="sub">CES 2027</div></header>
+<main id="app"></main>
+<script src="data.js"></script>
+<script>
+/* ===== CONFIG — Richard/management: change PIN before live use ===== */
+const CONFIG={eventName:'CES 2027',managementPIN:'0410',workbookId:'1bcYZrknKQgzr-dFpB9bcmESpesW2GS_kdA_Bu2iqjGs',workbookName:'CES 2027 - Expo',workticketsFolderId:'1cthjdI7PtqMt_lZ2mOCG8-Z-e-3V4dJS',ticketPdfStorage:{driveRootFolder:'worktickets',subfolderBy:'booth',subfolderPattern:'worktickets/{Booth Name}/',createBoothSubfolderIfMissing:true,filenamePattern:'{Booth}_{YYYY-MM-DD}_Ticket-{N}.pdf',spreadsheetLink:'Work ticket PDF rich-text link points to the PDF inside the booth subfolder',samplePdfInRoot:'move to its booth subfolder at backend wiring/first real ticket'},writeBack:{trigger:'pm-finalize-only',draftsWrite:false,boothInfoNotes:'append-below-manual',pdfLinkText:'Work ticket PDF',dateColumnsWrap:true,pmWorkbookActuals:['Actual Name','Actual Time in','Actual Time out','Actual Break Total','Total Hours'],boothInfo:{progress:'BU',crewLead:'BV',timestamp:'BW',dateColumns:'BY:CT'},multipleTicketsPerBoothDay:{allowed:true,numbering:'Ticket N of M per booth+date',eachTicketSeparate:true,writeBack:'append-each-finalized-ticket-below-previous',neverOverwriteEarlierTicketSameDay:true,pdfFilenamePattern:'{Booth}_{YYYY-MM-DD}_Ticket-{N}.pdf',boothFinished:'lead marks finished for day OR all tickets that day finalized'},addedBoothDay:{trigger:'richard-confirm-in-management',action:'append-new-pm-workbook-rows',notesMark:'ADDED DAY',proposedNames:true,originalScheduledDaysUntouched:true,backendPipe:'pending-wiring'}},boothFiles:{'Academy':[{name:'Rigging advance / Gear list - Academy 52808 V3',url:'booth-files/academy-52808-gear-list-v3.pdf',by:'Alder'}],'Dexcom':[{name:'Rigging advance / Gear list - Dexcom 53815 V1',url:'booth-files/dexcom-53815-gear-list-v1.pdf',by:'Alder'}],'Nordic':[{name:'Rigging advance / Gear list - Nordic Semiconductor 52039 V1',url:'booth-files/nordic-52039-gear-list-v1.pdf',by:'Alder'}],'iRobot':[{name:'Rigging advance / Gear list - iRobot 52623 V1',url:'booth-files/irobot-52623-gear-list-v1.pdf',by:'Alder'}],'Kidde':[{name:'Rigging advance / Gear list - Kidde 51232 V1',url:'booth-files/kidde-51232-gear-list-v1.pdf',by:'Alder'}],'Accenture':[{name:'Rigging advance / Gear list - Accenture Venetian Ballroom VB-F V3',url:'booth-files/accenture-vb-f-gear-list-v3.pdf',by:'Alder'}],'Vanyu':[{name:'Rigging advance / Gear list - Vanyu 55954 V2',url:'booth-files/vanyu-55954-gear-list-v2.pdf',by:'Alder'}],'Withings':[{name:'Rigging advance / Gear list - Withings 53818 V1',url:'booth-files/withings-53818-gear-list-v1.pdf',by:'Alder'}],'MyQ':[{name:'Rigging advance / Gear list - MyQ 53123 V3',url:'booth-files/myq-53123-gear-list-v3.pdf',by:'Alder'}],'Homeguard':[{name:'Rigging advance / Gear list - Homeguard 53165 V1',url:'booth-files/homeguard-53165-gear-list-v1.pdf',by:'Alder'}],'Heygears':[{name:'Rigging advance / Gear list - Heygears 56354 V1',url:'booth-files/heygears-56354-gear-list-v1.pdf',by:'Alder'}],'Ecovacs':[{name:'Rigging advance / Gear list - Ecovacs Robotics 51423 V1',url:'booth-files/ecovacs-51423-gear-list-v1.pdf',by:'Alder'}],'Beatbot':[{name:'Rigging advance / Gear list - Beatbot 51532 V1',url:'booth-files/beatbot-51532-gear-list-v1.pdf',by:'Alder'}],'Istanbul':[{name:'Rigging advance / Gear list - Istanbul 50352 V1',url:'booth-files/istanbul-50352-gear-list-v1.pdf',by:'Alder'}],'Chai Vision':[{name:'Rigging advance / Gear list - Chai Vision 56223 V2',url:'booth-files/chai-vision-56223-gear-list-v2.pdf',by:'Alder'}],'Cheersail':[{name:'Rigging advance / Gear list - Cheersail 52168 V2',url:'booth-files/cheersail-52168-gear-list-v2.pdf',by:'Alder'}],'Linkind':[{name:'Rigging advance / Gear list - Linkind 52339 V1',url:'booth-files/linkind-52339-gear-list-v1.pdf',by:'Alder'}],'Zhile':[{name:'Rigging advance / Gear list - Zhile 54623 V1',url:'booth-files/zhile-54623-gear-list-v1.pdf',by:'Alder'}],'Hamedata':[{name:'Rigging advance / Gear list - Hamedata 52355 V2',url:'booth-files/hamedata-52355-gear-list-v2.pdf',by:'Alder'}],'Nuralogix':[{name:'Rigging advance / Gear list - Nuralogix 54109 V1',url:'booth-files/nuralogix-54109-gear-list-v1.pdf',by:'Alder'}],'Ceragem':[{name:'Rigging advance / Gear list - Ceragem 54132 V2',url:'booth-files/ceragem-54132-gear-list-v2.pdf',by:'Alder'}],'Select Florida':[{name:'Rigging advance / Gear list - Select Florida 50532 V1',url:'booth-files/select-florida-50532-gear-list-v1.pdf',by:'Alder'}],'Dreo':[{name:'Rigging advance / Gear list - Dreo 52049 V1',url:'booth-files/dreo-52049-gear-list-v1.pdf',by:'Alder'}],'Hannto Tech':[{name:'Rigging advance / Gear list - Hannto Tech 55451 V1',url:'booth-files/hannto-tech-55451-gear-list-v1.pdf',by:'Alder'}],'Husqvarna':[{name:'Rigging advance / Gear list - Husqvarna 51916 V2',url:'booth-files/husqvarna-51916-gear-list-v2.pdf',by:'Alder'}],'Aiper':[{name:'Rigging advance / Gear list - Aiper 52311 V2',url:'booth-files/aiper-52311-gear-list-v2.pdf',by:'Alder'}],'WanAI':[{name:'Rigging advance / Gear list - Wan AIChef 51929 V1',url:'booth-files/wanai-51929-gear-list-v1.pdf',by:'Alder'}],'Amazon Alexa':[{name:'Rigging advance / Gear list - Amazon Alexa I-J V2',url:'booth-files/amazon-alexa-ij-gear-list-v2.pdf',by:'Alder'},{name:'Rigging advance / Gear list - Amazon Alexa IJHG V2',url:'booth-files/amazon-alexa-ijhg-gear-list-v2.pdf',by:'Alder'}],'Xtool':[{name:'Rigging advance / Gear list - Xtool 54139 V1',url:'booth-files/xtool-54139-gear-list-v1.pdf',by:'Alder'}],'AARP':[{name:'Rigging advance / Gear list - AARP 53423 V5',url:'booth-files/aarp-53423-gear-list-v5.pdf',by:'Alder'}],'RoboCT':[{name:'Rigging advance / Gear list - RoboCT 56023 V1',url:'booth-files/roboct-56023-gear-list-v1.pdf',by:'Alder'}],'Makera':[{name:'Rigging advance / Gear list - Makera Technology 54363 V1',url:'booth-files/makera-54363-gear-list-v1.pdf',by:'Alder'}],'ODYSS':[{name:'Rigging advance / Gear list - ODYSS 53855 V1',url:'booth-files/odyss-53855-gear-list-v1.pdf',by:'Alder'}],'Euhomy':[{name:'Rigging advance / Gear list - Euhomy 51216 V1',url:'booth-files/euhomy-51216-gear-list-v1.pdf',by:'Alder'}],'MicroEJ':[{name:'Rigging advance / Gear list - MicroEJ 51239 V1',url:'booth-files/microej-51239-gear-list-v1.pdf',by:'Alder'}],'Ollobot':[{name:'Rigging advance / Gear list - Ollobot 53552 V1',url:'booth-files/ollobot-53552-gear-list-v1.pdf',by:'Alder'}],'Smyle':[{name:'Rigging advance / Gear list - Smyle MR 3102,3103 V1',url:'booth-files/smyle-mr3102-3103-gear-list-v1.pdf',by:'Alder'}],'Govee':[{name:'Rigging advance / Gear list - Govee 52832 V2',url:'booth-files/govee-52832-gear-list-v2.pdf',by:'Alder'}]},boothNotes:{"Ontario": "Client Provided Rotator", "Neopox": "LED Banner", "Lumakaas": "50 4k, FS,MP,HDMI", "Cosmon": "LED Banner", "City of Phoenix-1": "50, FS", "Web3": "(4) 40, (2) Audio packages, (2) mics", "PRECI-DIP": "(2) 40", "Hyundai Medical": "40, micca, fs", "Medview XR": "40\"  --in health hub", "3DLook": "55, FS", "City of Phoenix-2": "50, FS", "NEX Team": "LED Banner", "Lenovo - MR2003": "80, fs, hdmi, micca", "Frore": "60, fs", "WIFI Alliance": "55, fs", "Lenovo - MR2709": "55, fs, shelf, micca, hdmi", "Lenovo - MR2704": "55, fs, shelf, micca, hdmi", "Z-Wave": "(2) 50, fs, audio package", "Lenovo - MR2302": "(2) 65, fs, shelf, micca", "Lenovo - MR2305": "Audio package, 20 mics", "Pond": "ipad, stand, 55", "City of Phoenix": "50, FS"},push:{enabled:true,managementOnly:true,vapidPublicKey:'REPLACE_WITH_BACKEND_VAPID_PUBLIC_KEY',subscribeEndpoint:'',events:['new-message','assignment-request','whole-crew-request','booth-finished','ticket-awaiting-pm','overtime-alert','rigging-supervisor-request']}}; // Linked to REAL CES workbook 2026-12-24 per Richard. Writes ONLY on PM finalize; drafts/awaiting write nothing. Booth Info date notes append below manual notes, never replace. No phone numbers (privacy) - in-site messages only. Backend/write-back service still needs wiring for live multi-phone sync (see README).
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rows=window.PM_DATA||[];
+let S=JSON.parse(localStorage.getItem('cp_official_v1')||'{}');
+S=Object.assign({assign:{},attend:{},check:{},msgs:[],tickets:[],finished:{},requests:[],packages:{},gearReq:{},missing:[],waiting:[],notifs:[],files:{},earlyBooths:[],supRequests:[],riggingSupervisors:[],supChecks:[],pmChecks:[],pmNames:[],feedback:[],pushSub:null,pushOn:false},S);
+const save=()=>localStorage.setItem('cp_official_v1',JSON.stringify(S));
+/* Manual ADDED booth days (Richard adds in management): stored in S.earlyBooths for compatibility,
+   materialized into rows so crew card / lead view / ticket / cage / lists all work.
+   Workbook feed on Richard confirm: append NEW PM Workbook rows for booth+added date
+   marked ADDED DAY in Notes, Proposed Names filled, original scheduled days untouched.
+   Backend pipe pending wiring, same as other writes. */
+function boothTemplate(b){return rows.find(r=>r.booth===b&&!r.early)||rows.find(r=>r.booth===b)||{}}
+function materializeEarly(e){
+ const t=boothTemplate(e.booth);
+ (e.positions||[]).forEach(pos=>rows.push({hall:t.hall||'',type:t.type||'Dedicated',booth:e.booth,
+  booth_no:t.booth_no||'',order:t.order||'',position:pos.position,date:e.date,name:pos.name||'',
+  time_in:e.callIn||'',time_out:e.callOut||'',early:true,earlyId:e.id,notes:'ADDED DAY'}));
+}
+(S.earlyBooths||[]).forEach(materializeEarly);
+let dates=[];
+function rebuildDates(){dates=[...new Set(rows.map(r=>r.date))].sort((a,b)=>new Date(a)-new Date(b))}
+rebuildDates();
+let today=new Date().toLocaleDateString('en-US');
+let cur={date:dates.includes(today)?today:(dates.find(d=>new Date(d)>=new Date(today))||dates[0]),name:'',view:'home',booth:null,mgmt:false,boothTab:'whole',boothQuery:'',boothSort:'name',earlyDraft:null,earlyQuery:'',msgMode:'person',msgBooth:'',msgPerson:'',msgQuery:'',msgDraft:'',reportTab:'booth',reportBooth:'',reportDate:'',reportQuery:'',reportFilter:'all',cageMode:'all',cageBooth:'',cageDate:'',cageQuery:'',cageFilter:'all',fbCat:'all',fbRole:'all',fbShow:'open'};
+const DATA_OK=Array.isArray(window.PM_DATA)&&window.PM_DATA.length>0;
+function allNames(){return [...new Set([...rows.map(r=>r.name),...Object.values(S.assign||{})].map(n=>String(n||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+function nameMatches(q){q=String(q||'').trim().toLowerCase();if(!q)return[];const toks=q.split(/\s+/);return allNames().filter(n=>{const l=n.toLowerCase();return toks.every(t=>l.includes(t))})}
+function nextAssignment(name){const ds=rows.map((r,i)=>({...r,_name:nameOf(r,i)})).filter(r=>r._name.trim().toLowerCase()===name.trim().toLowerCase()).map(r=>r.date);const uniq=[...new Set(ds)].sort((a,b)=>new Date(a)-new Date(b));return uniq.find(d=>new Date(d)>new Date(cur.date))||uniq[0]||null}
+const key=(d,b)=>d+'|'+b;
+const boothRows=(d,b)=>rows.filter(r=>r.date===d&&r.booth===b);
+const boothsOn=d=>[...new Map(rows.filter(r=>r.date===d).map(r=>[r.booth,r])).values()];
+const nameOf=(r,i)=>S.assign[key(r.date,r.booth)+'|'+i]!==undefined?S.assign[key(r.date,r.booth)+'|'+i]:r.name;
+function notify(type,text){S.notifs.unshift({t:Date.now(),type,text,read:false});save()}
+function gearStatus(d,b){const p=S.packages[key(d,b)];const miss=(S.missing||[]).filter(m=>m.booth===b&&m.date===d&&m.status!=='found').length;const base=!p?'Not pulled yet':p.delivered?'Delivered to booth ✅':p.built?'Built — waiting for delivery 📦':p.claimed?'Being built in the cage 🔧':'Not pulled yet';return miss?base+` · 🧩 ${miss} missing item${miss===1?'':'s'}`:base}
+function parseTime(t,d){if(!t)return null;const x=new Date(d+' '+t);return isNaN(x)?null:x}
+</script>
+<script>
+function render(){
+ $('#sub').textContent=CONFIG.eventName+' · '+cur.date;
+ if(cur.view==='cage')return cageView();
+ if(cur.view==='mgmt')return mgmtView();
+ if(cur.view==='booths')return boothsView();
+ if(cur.view==='reports')return reportsView();
+ if(cur.view==='early')return earlyView();
+ if(cur.view==='ticket')return ticketView();
+ if(cur.view==='mgmtticket')return mgmtTicketView();
+ if(cur.view==='booth')return boothView();
+ homeView();
+}
+function dateSel(){return `<label>Work day</label><select id="date" onchange="cur.date=this.value;render()">${dates.map(d=>`<option ${d===cur.date?'selected':''}>${d}</option>`).join('')}</select>`}
+function homeView(){
+ const names=allNames();
+ $('#app').innerHTML=`${DATA_OK?'':'<div class="card" style="border-color:#dc2626"><div class="big red">⚠️ Crew data didn\'t load</div><p>Crew data didn\'t load — tell management. Name lookup will not work until this is fixed.</p></div>'}<div class="card">${dateSel()}
+ <label>Your full name</label><input id="nm" autocomplete="off" placeholder="Start typing your name…" value="${esc(cur.name)}">
+ <div class="sugg" id="sugg"></div>
+ <button style="width:100%;font-size:20px" onclick="lookup()">Find my booth</button>
+ <div id="result"></div></div>
+ <div class="card"><h2>Other areas</h2>
+ <button class="alt" onclick="cur.view='cage';render()">📦 Cage crew — packages</button>
+ <button class="alt" onclick="mgmtGate()">🔐 Management / Backend</button>
+ ${feedbackButton('home','crew','')}
+ <p class="muted">Leads: look up your own name — no PIN needed for your booth. Managers only use the backend PIN.</p></div>`;
+ const inp=$('#nm');
+ const showSugg=()=>{const q=inp.value.trim();const m=nameMatches(q).slice(0,10);
+  $('#sugg').innerHTML=!q?'':m.length?m.map(n=>`<div onclick="document.querySelector('#nm').value='${esc(n).replace(/'/g,"\\'")}';document.querySelector('#sugg').innerHTML='';lookup()">${esc(n)}</div>`).join('')
+  :`<div class="muted">No names match “${esc(q)}” yet. Check the spelling, or try just your first or last name.</div>`};
+ inp.oninput=showSugg; inp.onfocus=showSugg;
+ if(cur.name)lookup(true);
+}
+function myRows(name){return rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)})).filter(r=>r.date===cur.date&&r._name.toLowerCase()===name.toLowerCase())}
+let curRows=[];
+function lookup(keep){
+ let name=($('#nm')?.value||cur.name).trim(); if(!name)return;
+ const exact=allNames().find(n=>n.toLowerCase()===name.toLowerCase());
+ if(exact)name=exact;
+ else{const m=nameMatches(name);if(m.length===1){name=m[0];if($('#nm'))$('#nm').value=name}
+  else if(m.length>1&&!keep){const s=$('#sugg');if(s)s.innerHTML=m.slice(0,10).map(n=>`<div onclick="document.querySelector('#nm').value='${esc(n).replace(/'/g,"\\'")}';document.querySelector('#sugg').innerHTML='';lookup()">${esc(n)}</div>`).join('');return}}
+ cur.name=name;
+ const mine=myRows(name), el=$('#result'); if(!el)return;
+ if(!mine.length){const nx=nextAssignment(name);el.innerHTML=`<div class="card"><div class="big">No assignment found</div>
+ <p>${esc(name)}, you don't have a booth on ${cur.date}.${nx?` Your next assignment is on <b>${esc(nx)}</b>.`:' Check the date above, or request an assignment and management will find you one.'}</p>
+ ${nx?`<button class="good" style="width:100%" onclick="cur.date='${esc(nx)}';render()">Show my booth on ${esc(nx)}</button>`:''}
+ <label>Your position</label><select id="reqpos">${['Lead Rigger','High Rigger','Ground Rigger','Scenic Carpenter','Head Carpenter','Asst Carpenter','Head Electrician','Asst Electrician','Head Audio','Asst Audio','Video Wall','Steward','Other'].map(p=>`<option>${p}</option>`).join('')}</select>
+ <button class="good" onclick="reqAssign()">🙋 Request assignment</button>${feedbackButton('crew-none','crew','')}</div>`+myMessagesBlock(name)+myRequestsBlock(name);return}
+ curRows=mine;
+ el.innerHTML=mine.map((r,idx)=>{const isLead=/lead/i.test(r.position);const ck=S.check[key(cur.date,r.booth)+'|'+name]||{};
+  return `<div class="card"><div class="muted">You are at:</div><div class="big">${esc(r.booth)}${r.early?' <span class="pill" style="background:#d97706;color:#fff">ADDED DAY</span>':''}</div>
+  <p style="font-size:19px">Booth number <b>${esc(r.booth_no)}</b> · Column <b>${esc(r.hall||'—')}</b><br>Your job: <b>${esc(r.position.replace(/^LAS - /,''))}</b></p>
+  <p>Gear: <b>${gearStatus(cur.date,r.booth)}</b></p>
+  <p class="muted">You may not be at this booth all day. Check with your lead for your call time. Tell your lead when you arrive, and check in on this card.</p>
+  ${ck.in&&!ck.out?`<p class="green"><b>Checked in here ✅</b></p>`:''}
+  ${ck.out?`<p class="amber"><b>Checked out 👋</b>${ck.autoNote?`<br><span class="muted">${esc(ck.autoNote)}</span>`:''}</p>`:''}
+  <div class="row"><button class="good" ${ck.in&&!ck.out?'disabled':''} onclick="checkIn('${esc(r.booth)}',true)">✅ Check in</button>
+  <button class="warn" ${!ck.in||ck.out?'disabled':''} onclick="checkIn('${esc(r.booth)}',false)">👋 Check out</button></div>
+  <button class="alt" style="width:100%" onclick="newBoothForm(${idx})">🙋 Request a new booth</button>
+  <div id="newbooth-${idx}"></div>
+  <button class="warn" style="width:100%;font-size:19px" onclick="supFormCrew(${idx})">🦺 Request rigging supervisor</button>
+  <div id="sup-${idx}"></div>
+  ${supStatusBlock(r.booth)}
+  ${feedbackButton('crew'+idx,isLead?'lead':'crew',r.booth)}
+  ${isLead?`<p class="green"><b>You're the lead for ${esc(r.booth)} — no PIN needed.</b></p>
+   <button style="width:100%" onclick="openBooth('${esc(r.booth)}')">👥 See my crew / lead view</button>
+   <button class="alt" style="width:100%" onclick="startTicket('${esc(r.booth)}')">📝 Start work ticket${ticketsFor(r.booth,cur.date).length?' (another one)':''}</button>
+   ${boothTicketsBlock(r.booth)}
+   <button class="good" style="width:100%" onclick="finishForm('${esc(r.booth)}')">🏁 Finished for the day</button><div id="fin"></div>
+   <button class="alt" onclick="msgForm(${idx},'management')">💬 Message management</button><div id="msg-${idx}"></div>
+   `
+  :`<div class="row"><button class="alt" onclick="msgForm(${idx},'lead')">💬 Message my lead</button>
+   <button class="alt" onclick="msgForm(${idx},'management')">💬 Message management</button></div>
+   <div id="msg-${idx}"></div>
+   `}
+  </div>`}).join('')+myMessagesBlock(name)+myRequestsBlock(name);
+}
+function posFamily(p){p=String(p||'').toLowerCase();
+ if(/rigger|rigging|bucket/.test(p))return'rigging';
+ if(/carp/.test(p))return'carpentry';
+ if(/electric/.test(p))return'electrical';
+ if(/audio/.test(p))return'audio';
+ if(/video/.test(p))return'video';
+ if(/steward/.test(p))return'steward';
+ if(/technician|av\b/.test(p))return'av';
+ return p.replace(/^las - /,'').trim()}
+function unfilledMatches(req){
+ const fam=posFamily(req.pos);
+ return rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)}))
+  .filter(r=>r.date===req.date&&!r._name&&posFamily(r.position)===fam
+   &&!(req.type==='new-booth'&&r.booth===req.currentBooth))
+  .sort((a,b)=>(b.position.toLowerCase().includes(String(req.pos).toLowerCase())?1:0)
+               -(a.position.toLowerCase().includes(String(req.pos).toLowerCase())?1:0)
+               ||a.booth.localeCompare(b.booth));
+}
+function myRequestsBlock(name){
+ const mine=S.requests.filter(r=>r.date===cur.date&&r.name.toLowerCase()===name.toLowerCase());
+ if(!mine.length)return'';
+ return `<div class="card"><h3>🙋 My booth requests</h3>`+mine.map(r=>{
+  const st=r.status==='Assigned'?`<span class="green"><b>Assigned ✅</b></span>`
+   :r.status==='Declined'?`<span class="red"><b>Declined</b></span>`
+   :`<span class="amber"><b>Pending — management notified</b></span>`;
+  return `<p>${st}${r.type==='whole-crew'?` · 👥 <b>Whole crew (${r.crewSize} people)</b>`:''}${r.currentBooth?` · from ${esc(r.currentBooth)}`:''} · ${esc(r.avail||'')}
+   ${r.assignedBooth?`<br>New booth: <b>${esc(r.assignedBooth)}</b> ${esc(r.assignedBoothNo||'')} — ${esc(r.assignedPos||'')}. It is on your cards above.`:''}
+   ${r.mgmtNote?`<br>Management: ${esc(r.mgmtNote)}`:''}</p>`}).join('')+`</div>`;
+}
+function newBoothForm(idx){const r=curRows[idx];if(!r)return;
+ const pos=r.position.replace(/^LAS - /,'');
+ $('#newbooth-'+idx).innerHTML=`<h3>Request a new booth</h3>
+ <p class="muted">Finished here, or want to move? Management will find you a spot and reply in the site.</p>
+ <label>Your name</label><input value="${esc(cur.name)}" readonly>
+ <label>Your position</label><input id="nbpos-${idx}" value="${esc(pos)}">
+ <label>Current booth</label><input value="${esc(r.booth)} ${esc(r.booth_no||'')}" readonly>
+ <label>When are you free?</label>
+ <select id="nbavail-${idx}"><option>I'm free now</option><option>Free at…</option></select>
+ <input id="nbfree-${idx}" placeholder="Free at… (e.g. after lunch, when this booth wraps)">
+ <label>Note (optional)</label><textarea id="nbnote-${idx}" rows="2" placeholder="Anything management should know"></textarea>
+ <button class="good" style="width:100%" onclick="sendNewBooth(${idx})">Send request to management</button>`}
+function sendNewBooth(idx){const r=curRows[idx];if(!r)return;
+ const avail=$('#nbavail-'+idx).value,freeAt=$('#nbfree-'+idx).value.trim();
+ if(avail==='Free at…'&&!freeAt)return alert('Say when you will be free, or pick "I\'m free now".');
+ const req={id:'rq'+Date.now()+Math.random().toString(36).slice(2,7),type:'new-booth',
+  name:cur.name,date:cur.date,pos:$('#nbpos-'+idx).value.trim()||r.position.replace(/^LAS - /,''),
+  currentBooth:r.booth,currentBoothNo:r.booth_no||'',
+  avail:avail==='Free at…'?'Free at '+freeAt:avail,freeAt,
+  note:$('#nbnote-'+idx).value.trim(),t:Date.now(),status:'Pending'};
+ S.requests.unshift(req);
+ notify('request',`🙋 New booth request: ${req.name} (${req.pos}) at ${req.currentBooth} — ${req.avail}${req.note?' — '+req.note:''} (${req.date})`);
+ save();alert('Request sent ✅ Management will reply in the site. Watch your card for the result.');render()}
+function crewMix(list){const mix={};
+ list.forEach(r=>{const p=r.position.replace(/^LAS - /,'');mix[p]=(mix[p]||0)+1});
+ return mix}
+function mixText(mix){return Object.entries(mix||{}).map(([p,n])=>`${n} ${p}`).join(', ')}
+function boothCrew(b){return rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)}))
+ .filter(r=>r.date===cur.date&&r.booth===b&&r._name)}
+function wholeCrewForm(b){
+ const crew=boothCrew(b),head=crew[0]||boothRows(cur.date,b)[0]||{};
+ const present=crew.filter(r=>{const k=key(cur.date,b)+'|'+r._name,ck=S.check[k]||{};
+  return S.attend[k]==='Present'||(ck.in&&!ck.out)}).length;
+ const mix=crewMix(crew);
+ $('#wholecrew').innerHTML=`<h3>👥 Request new booth for my whole crew</h3>
+ <p>One request for the whole booth, so management can find a booth close to your crew size and keep you together.</p>
+ <p><b>Crew size: ${crew.length} assigned · ${present} present</b><br>
+ Position mix: ${esc(mixText(mix))}<br>
+ Current booth: <b>${esc(b)}</b> ${esc(head.booth_no||'')} · Column ${esc(head.hall||'—')}</p>
+ <label>When is the crew free?</label>
+ <select id="wcavail"><option>We're free now</option><option>Free at…</option></select>
+ <input id="wcfree" placeholder="Free at… (e.g. after lunch, when this booth wraps)">
+ <label>Note (optional)</label><textarea id="wcnote" rows="2" placeholder="Anything management should know"></textarea>
+ <button class="good" style="width:100%" onclick="sendWholeCrew('${esc(b)}')">Send whole-crew request to management</button>`;
+}
+function sendWholeCrew(b){
+ const crew=boothCrew(b);if(!crew.length)return alert('No crew assigned to this booth yet.');
+ const avail=$('#wcavail').value,freeAt=$('#wcfree').value.trim();
+ if(avail==='Free at…'&&!freeAt)return alert('Say when the crew will be free, or pick "We\'re free now".');
+ const present=crew.filter(r=>{const k=key(cur.date,b)+'|'+r._name,ck=S.check[k]||{};
+  return S.attend[k]==='Present'||(ck.in&&!ck.out)}).length;
+ const mix=crewMix(crew),head=crew[0]||{};
+ const req={id:'rq'+Date.now()+Math.random().toString(36).slice(2,7),type:'whole-crew',
+  name:cur.name,date:cur.date,pos:'Lead — whole crew',
+  currentBooth:b,currentBoothNo:head.booth_no||'',
+  crewSize:crew.length,presentCount:present,mix,mixText:mixText(mix),
+  crew:crew.map(r=>({name:r._name,position:r.position.replace(/^LAS - /,''),rowIdx:r._i})),
+  avail:avail==='Free at…'?'Free at '+freeAt:avail,freeAt,
+  note:$('#wcnote').value.trim(),t:Date.now(),status:'Pending'};
+ S.requests.unshift(req);
+ notify('request',`👥 WHOLE CREW booth request: ${cur.name}'s crew at ${b} — ${req.crewSize} people (${present} present), ${req.mixText} — ${req.avail}${req.note?' — '+req.note:''} (${req.date})`);
+ save();alert(`Whole-crew request sent ✅ Management sees your crew size (${req.crewSize}) and position mix, and will reply in the site.`);render();
+}
+function wholeCrewSuggestions(req){
+ const famCount={};
+ (req.crew||[]).forEach(c=>{const f=posFamily(c.position);famCount[f]=(famCount[f]||0)+1});
+ const byBooth=new Map();
+ rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)}))
+  .filter(r=>r.date===req.date&&!r._name&&r.booth!==req.currentBooth)
+  .forEach(r=>{let g=byBooth.get(r.booth);
+   if(!g){g={booth:r.booth,booth_no:r.booth_no,hall:r.hall,spots:[]};byBooth.set(r.booth,g)}
+   g.spots.push(r)});
+ return[...byBooth.values()].map(g=>{
+  const spotFam={};g.spots.forEach(r=>{const f=posFamily(r.position);spotFam[f]=(spotFam[f]||0)+1});
+  const matched=Object.entries(famCount).reduce((s,[f,n])=>s+Math.min(n,spotFam[f]||0),0);
+  return{...g,unfilled:g.spots.length,mix:crewMix(g.spots),matched,
+   sizeDiff:Math.abs(g.spots.length-(req.crewSize||0))};
+ }).sort((a,b)=>a.sizeDiff-b.sizeDiff||b.matched-a.matched||a.booth.localeCompare(b.booth));
+}
+function reqAssign(){const r={id:'rq'+Date.now()+Math.random().toString(36).slice(2,7),type:'assignment',name:cur.name,date:cur.date,pos:$('#reqpos').value,avail:"I'm free now",t:Date.now(),status:'Pending'};
+ S.requests.unshift(r);notify('request',`Assignment request: ${r.name} (${r.pos}) on ${r.date}`);save();
+ $('#result').innerHTML='<div class="card"><div class="big green">Request sent ✅</div><p>Management has been notified. Stay nearby — management will message you in the site.</p></div>'}
+function activeCheckinElsewhere(booth){
+ const prefix=cur.date+'|',suffix='|'+cur.name;
+ for(const k of Object.keys(S.check)){
+  if(!k.startsWith(prefix)||!k.endsWith(suffix))continue;
+  const b=k.slice(prefix.length,k.length-suffix.length);
+  const ck=S.check[k];
+  if(b!==booth&&ck&&ck.in&&!ck.out)return{booth:b,key:k,ck};
+ }
+ return null;
+}
+function checkIn(booth,isIn){
+ const k=key(cur.date,booth)+'|'+cur.name;
+ S.check[k]=S.check[k]||{};
+ const ck=S.check[k],now=Date.now();
+ ck.history=ck.history||[];
+ if(isIn){
+  if(ck.in&&!ck.out){alert(`You're already checked in at ${booth}.`);return}
+  const other=activeCheckinElsewhere(booth);
+  if(other){
+   const ok=confirm(`You're still checked in at ${other.booth}. Check out of ${other.booth} and check in here?`);
+   if(!ok)return;
+   other.ck.out=now;
+   other.ck.autoNote=`auto checked out - moved to ${booth}`;
+   other.ck.history=other.ck.history||[];
+   other.ck.history.push({type:'auto-out',t:now,from:other.booth,to:booth,note:other.ck.autoNote});
+   notify('attendance',`↪️ ${cur.name} auto checked out of ${other.booth} - moved to ${booth} (${cur.date})`);
+  }
+  ck.in=now;delete ck.out;delete ck.autoNote;
+  ck.history.push({type:'in',t:now,booth});
+  S.attend[k]='Present';
+ }else{
+  if(!ck.in){alert(`You're not checked in at ${booth} yet — tap Check in first.`);return}
+  if(ck.out){alert(`You're already checked out of ${booth}.`);return}
+  ck.out=now;delete ck.autoNote;
+  ck.history.push({type:'out',t:now,booth});
+ }
+ save();render();
+}
+function msgById(id){return S.msgs.find(m=>String(m.id)===String(id))}
+function markMsgRead(id){const m=msgById(id);if(m&&!m.readAt){m.readAt=Date.now();m.unread=false;save()}render()}
+function crewReplyForm(id){
+ const el=document.querySelector('#creply-'+CSS.escape(String(id)));if(!el)return;
+ el.innerHTML=`<label>Reply to management</label>
+ <textarea id="creplytext-${esc(id)}" rows="3" placeholder="Type your reply"></textarea>
+ <button class="good" onclick="sendCrewReply('${esc(id)}')">Send reply</button>`}
+function sendCrewReply(id){
+ const orig=msgById(id);if(!orig)return;
+ const t=(document.querySelector('#creplytext-'+CSS.escape(String(id)))?.value||'').trim();
+ if(!t)return alert('Write a reply first.');
+ const mine=rows.map((r,i)=>({...r,_name:nameOf(r,i)}))
+  .find(r=>r.date===orig.date&&r._name.toLowerCase()===cur.name.toLowerCase());
+ S.msgs.unshift({id:'m'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth:orig.booth||(mine?mine.booth:''),booth_no:orig.booth_no||(mine?mine.booth_no:''),
+  date:orig.date||cur.date,from:cur.name,
+  position:mine?mine.position.replace(/^LAS - /,''):(orig.toPosition||''),
+  to:'management',replyTo:orig.id,text:t,t:Date.now()});
+ if(!orig.readAt){orig.readAt=Date.now();orig.unread=false}
+ notify('message',`💬 Reply to management: ${cur.name}${orig.booth?' ('+orig.booth+' '+(orig.booth_no||'')+', '+orig.date+')':''}: ${t}`);
+ save();alert('Reply sent to management ✅');render()}
+function myMessagesBlock(name){
+ const mine=S.msgs.filter(m=>m.from===name||m.toName===name).slice().reverse();
+ if(!mine.length)return'';
+ const unread=mine.filter(m=>m.from==='Management'&&m.toName===name&&!m.readAt).length;
+ return `<div class="card"><h3>💬 My messages${unread?` <span class="pill" style="background:#d97706;color:#fff">${unread} new from management</span>`:''}</h3>`+mine.map(m=>{
+  const fromMgmt=m.from==='Management'&&m.toName===name;
+  const dir=fromMgmt?'Management → You'
+   :(m.to==='management'?'You → Management':m.toName?'You → '+esc(m.toName):'You → Lead');
+  const isUnread=fromMgmt&&!m.readAt;
+  return `<div class="card" style="margin:8px 0;${isUnread?'border:2px solid #f59e0b;background:#292524':''}">
+   <p>${isUnread?'<span class="pill" style="background:#d97706;color:#fff">NEW</span> ':''}<b>${dir}</b>${m.booth?` · ${esc(m.booth)}${m.booth_no?' '+esc(m.booth_no):''}`:''} · ${esc(m.date||'')}
+   <span class="muted">${new Date(m.t).toLocaleString()}</span><br>${esc(m.text)}</p>
+   ${fromMgmt?`<div class="row"><button class="good" onclick="crewReplyForm('${esc(m.id||'')}')">↩️ Reply to management</button>
+   ${isUnread?`<button class="alt" onclick="markMsgRead('${esc(m.id||'')}')">Mark read</button>`:''}</div>
+   <div id="creply-${esc(m.id||'')}"></div>`:''}
+  </div>`}).join('')+`</div>`;
+}
+function msgForm(idx,dest){const r=curRows[idx];if(!r)return;
+ const label=dest==='management'?'Message to management (direct)':'Message to your lead (management can see this too)';
+ $('#msg-'+idx).innerHTML=`<label>${label}</label>
+ <textarea id="mt-${idx}" rows="3" placeholder="e.g. Running 10 minutes late"></textarea>
+ <button onclick="sendCrewMsg(${idx},'${dest}')">Send</button>`}
+function sendCrewMsg(idx,dest){const r=curRows[idx];if(!r)return;
+ const t=$('#mt-'+idx).value.trim();if(!t)return;
+ const pos=r.position.replace(/^LAS - /,'');
+ S.msgs.unshift({id:'m'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth:r.booth,booth_no:r.booth_no,date:cur.date,from:cur.name,position:pos,to:dest,text:t,t:Date.now()});
+ notify('message',dest==='management'
+  ?`💬 Crew → Management: ${cur.name} (${pos}, ${r.booth} ${r.booth_no||''}, ${cur.date}): ${t}`
+  :`💬 Crew → Lead (management can see): ${cur.name} (${pos}, ${r.booth} ${r.booth_no||''}, ${cur.date}): ${t}`);
+ save();alert(dest==='management'?'Sent to management ✅':'Sent to your lead ✅');render()}
+function sendMsg(booth){const t=$('#mt').value.trim();if(!t)return;
+ const leadRow=rows.map((r,i)=>({...r,_name:nameOf(r,i)}))
+  .find(r=>r.date===cur.date&&r.booth===booth&&r._name.toLowerCase()===cur.name.toLowerCase());
+ const pos=leadRow?leadRow.position.replace(/^LAS - /,''):'Lead';
+ S.msgs.unshift({id:'m'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth,date:cur.date,from:cur.name,position:pos,to:'management',text:t,t:Date.now()});
+ notify('message',`💬 Crew → Management: ${cur.name} (${pos}, ${booth}, ${cur.date}): ${t}`);
+ save();alert('Sent to management ✅');render()}
+function openBooth(b){cur.booth=b;cur.view='booth';render()}
+function finishForm(booth){$('#fin').innerHTML=`<h3>Finished for the day — ${esc(booth)}</h3>
+ <label>Status</label><select id="fstat">${['Complete','On track','Behind','Waiting on client','Waiting on gear'].map(s=>`<option>${s}</option>`).join('')}</select>
+ <label>What was accomplished? (required)</label><textarea id="facc" rows="3"></textarea>
+ <label>Need to return?</label><select id="fret"><option>No</option><option>Yes</option></select>
+ <label>If yes, what's left?</label><input id="fleft">
+ <label>Delays / issues</label><input id="fdelay">
+ <button class="good" onclick="finishSave('${esc(booth)}')">Submit finished-for-the-day</button>`}
+function finishSave(booth){const acc=$('#facc').value.trim();if(!acc)return alert('Please write what was accomplished.');
+ const _pend=ticketsFor(booth,cur.date).filter(t=>!(t.state==='finalized'||t.pm));
+ if(_pend.length&&!confirm(`${booth} has ${_pend.length} ticket(s) still awaiting PM signature today. Mark finished for the day anyway? The booth won't show fully finalized until those tickets are PM-signed.`))return;
+ if($('#fret').value==='Yes'&&!$('#fleft').value.trim())return alert("Say what's left if you need to return.");
+ S.finished[key(cur.date,booth)]={by:cur.name,status:$('#fstat').value,acc,ret:$('#fret').value,left:$('#fleft').value,delay:$('#fdelay').value,t:Date.now()};
+ notify('finished',`${booth} finished for the day (${$('#fstat').value}) by ${cur.name}`);save();alert('Saved ✅ Management can see it on their home page.');render()}
+</script>
+<script>
+function boothView(){
+ const b=cur.booth, list=rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)})).filter(r=>r.date===cur.date&&r.booth===b);
+ const filled=list.filter(r=>r._name).length, head=list[0]||{};
+ const msgs=S.msgs.filter(m=>m.booth===b&&m.date===cur.date&&(!m.to||m.to==='lead'||m.from===cur.name||m.toName===cur.name));
+ $('#app').innerHTML=`<button class="alt noprint" onclick="cur.view='home';render()">← Back</button>
+ <div class="card"><div class="big">${esc(b)} · ${esc(head.booth_no||'')}${head.early?' <span class="pill" style="background:#d97706;color:#fff">ADDED DAY</span>':''}</div>
+ <p>Column <b>${esc(head.hall||'—')}</b> · Order ${esc(head.order||'—')} · ${cur.date}<br>
+ <b>${filled} of ${list.length} filled</b> · Gear: <b>${gearStatus(cur.date,b)}</b></p>
+ ${boothNotesHtml(b)}
+ ${missingListHtml(b,cur.date,'lead')}
+ <div class="row"><button class="warn" onclick="needGear('${esc(b)}')">🚚 We need our gear delivered</button>
+ <button class="bad" onclick="missingGear('${esc(b)}')">🧩 Missing gear</button></div>
+ <button class="warn" style="width:100%;font-size:19px" onclick="supFormLead()">🦺 Request rigging supervisor</button>
+ <div id="sup-lead"></div>
+ ${supStatusBlock(b)}
+ ${feedbackButton('lead','lead',b)}
+ ${cur.mgmt?supCheckBoothBlock(b,cur.date)+pmCheckBoothBlock(b,cur.date):''}
+ <h3>We're waiting on…</h3><div>${['Client','Gear','Power','Carpet','Other booth'].map(w=>`<button class="alt" onclick="waitingOn('${esc(b)}','${w}')">${w}</button>`).join('')}</div>
+ <table><tr><th>Position</th><th>Name</th><th>Present?</th><th></th></tr>
+ ${list.map(r=>{const k=key(cur.date,b)+'|'+r._name,ck=S.check[k]||{},att=S.attend[k]||(ck.in?'Present':'');
+  return `<tr><td>${esc(r.position.replace(/^LAS - /,''))}<br><span class="muted">${esc(r.time_in)}–${esc(r.time_out)}</span></td>
+  <td>${r._name?esc(r._name):'<span class="red"><b>UNFILLED</b></span>'}
+   ${ck.in?`<br><span class="green">in ${new Date(ck.in).toLocaleTimeString()}</span>`:''}${ck.out?`<br><span class="amber">out ${new Date(ck.out).toLocaleTimeString()}</span>`:''}
+   ${ck.autoNote?`<br><span class="amber">↪️ ${esc(ck.autoNote)}</span>`:''}
+</td>
+  <td>${r._name?`<button class="${att==='Present'?'good':'alt'}" onclick="setAttend('${esc(r._name)}','Present')">Present</button>
+   <button class="${att==='Not present'?'bad':'alt'}" onclick="setAttend('${esc(r._name)}','Not present')">Not present</button>`:
+   `<input id="asg${r._i}" placeholder="Assign name"><button onclick="assignName(${r._i})">Assign</button>`}</td><td></td></tr>`}).join('')}
+ </table>
+ ${boothTicketsBlock(b)}
+ <button style="width:100%" onclick="startTicket('${esc(b)}')">📝 Start ${ticketsFor(b,cur.date).length?'another ':''}work ticket — Ticket ${ticketsFor(b,cur.date).length+1}</button>
+ <button class="good" style="width:100%" onclick="finishForm('${esc(b)}')">🏁 Finished for the day</button><div id="fin"></div>
+ <button class="alt" style="width:100%" onclick="wholeCrewForm('${esc(b)}')">👥 Request new booth for my whole crew</button>
+ <div id="wholecrew"></div>
+ ${myRequestsBlock(cur.name)}
+ <h3>Booth messages</h3>${msgs.length?msgs.slice().reverse().map(m=>`<p${m.from==='Management'&&m.toName===cur.name&&!m.readAt?' style="border:2px solid #f59e0b;border-radius:10px;padding:10px"':''}>${m.from==='Management'&&m.toName===cur.name&&!m.readAt?'<span class="pill" style="background:#d97706;color:#fff">NEW from management — reply on your crew card</span><br>':''}<b>${esc(m.from)}</b>${m.position?' ('+esc(m.position)+')':''} → <b>${m.to==='management'?'Management':m.toName?esc(m.toName):'Lead'}:</b> ${esc(m.text)} <span class="muted">${new Date(m.t).toLocaleTimeString()}</span></p>`).join(''):'<p class="muted">No messages yet.</p>'}
+ <label>Message management</label><textarea id="mt" rows="2"></textarea>
+ <button onclick="sendMsg('${esc(b)}')">Send</button>
+ <h3>Booth files (rigging advances — regular crew never sees these; cage can open them)</h3>
+ <input type="file" id="bf" accept=".pdf,image/*" onchange="addFile('${esc(b)}',this)">
+ <div>${boothFilesHtml(b,'lead')}</div>
+ </div>`;
+}
+
+/* Booth files / rigging advances: lead + management + cage can open.
+   Regular crew card never renders these. Cage is read-only: no upload/delete.
+   Files loaded per booth in CONFIG.boothFiles, plus lead/backend uploads in S.files. */
+function boothNotesHtml(b){
+ const n=(CONFIG.boothNotes||{})[b];
+ if(!n)return '';
+ return `<div style="border:2px solid #f59e0b;border-radius:10px;padding:10px;margin:10px 0"><h3 style="margin:0 0 4px">📌 Booth notes — team needs to know</h3><p style="margin:0">${esc(n)}</p></div>`;
+}
+function boothFilesFor(b){
+ const loaded=((CONFIG.boothFiles||{})[b]||[]).map(f=>({name:f.name||'Rigging advance',url:f.url||'',by:f.by||'management',t:f.t||0}));
+ const uploaded=[];
+ Object.keys(S.files||{}).forEach(k=>{
+  const i=k.indexOf('|');
+  if(i>0&&k.slice(i+1)===b)(S.files[k]||[]).forEach(f=>uploaded.push({name:f.name||'Rigging advance',url:f.url||'',by:f.by||'lead',t:f.t||0,date:k.slice(0,i)}));
+ });
+ const seen=new Set();
+ return [...loaded,...uploaded].filter(f=>{const id=f.name+'|'+f.url;if(seen.has(id))return false;seen.add(id);return true});
+}
+function boothFilesHtml(b,context){
+ const files=boothFilesFor(b);
+ const list=files.length?files.map(f=>`<p>📄 <b>Rigging advance:</b> ${esc(f.name)} <span class="muted">by ${esc(f.by)}${f.date?' · '+esc(f.date):''}</span><br>${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener"><button type="button">📖 Open rigging advance</button></a> <a href="${esc(f.url)}" download target="_blank" rel="noopener"><button type="button" class="alt">⬇️ Download</button></a>`:'<span class="muted">Loaded on site — open link pending backend file storage.</span>'}</p>`).join('')
+  :'<p class="muted">No rigging advance loaded for this booth yet.</p>';
+ if(context==='cage')return `<h3>📄 Rigging advance</h3>${list}<p class="muted">Cage can open/download rigging advances to build the package. Uploads are lead/management only; cage cannot delete files.</p>`;
+ return list;
+}
+function setAttend(name,v){S.attend[key(cur.date,cur.booth)+'|'+name]=v;save();render()}
+function assignName(i){const v=$('#asg'+i).value.trim();if(!v)return;const r=rows[i];
+ S.assign[key(r.date,r.booth)+'|'+i]=v;notify('assign',`${v} assigned to ${r.booth} (${r.position})`);save();render()}
+function needGear(b){S.gearReq[key(cur.date,b)]={by:cur.name,t:Date.now()};
+ const p=S.packages[key(cur.date,b)]=S.packages[key(cur.date,b)]||{};p.needs=true;
+ notify('gear',`🚚 ${b} needs gear delivered (asked by ${cur.name})`);save();alert('Cage notified ✅ Your booth jumps to the top of their list.');render()}
+function missingGear(b){const what=prompt('What gear is missing/short?');if(!what||!what.trim())return;
+ const qty=parseInt(prompt('How many are missing?','1'),10)||1;
+ const note=(prompt('Note for cage/management (optional)','')||'').trim();
+ addMissingItem({booth:b,date:cur.date,item:what.trim(),qty,note,by:cur.name||'Lead',role:'lead'});
+ alert('Cage + management notified ✅');render()}
+function waitingOn(b,w){S.waiting.unshift({booth:b,date:cur.date,what:w,by:cur.name,t:Date.now()});
+ notify('waiting',`⏳ ${b} is waiting on: ${w}`);save();alert('Logged ✅ Management can see why the booth is stalled.')}
+function addFile(b,input){const f=input.files[0];if(!f)return;const k=key(cur.date,b);
+ S.files[k]=S.files[k]||[];S.files[k].push({name:f.name,by:cur.name||'lead',t:Date.now()});save();render()}
+/* ===== CAGE VIEW — self-serve, no cage leader needed =====
+   Richard 2026-12-24: package building needs a dropdown for ALL booths —
+   no clicking through each day to find a booth. Default = All booths;
+   By day is still an option. Package state stays per booth+crew-day so
+   gear status on the booth card keeps working. */
+
+/* ===== MISSING GEAR — cage + lead, combined per booth/day (Richard) =====
+   Cage crew mark what's missing from the package card (item + qty + note,
+   multiple items); lead's Missing gear button feeds the same list.
+   Open items flag the cage list, notify management, show on the lead
+   booth card gear status, and appear in Reports. Mark found/resolved
+   keeps the record with who found it. */
+function missingFor(b,d){return (S.missing||[]).filter(m=>m.booth===b&&(!d||m.date===d))
+ .map(m=>{if(!m.id)m.id='miss'+(m.t||Date.now())+Math.random().toString(36).slice(2,7);return m})}
+function openMissingFor(b,d){return missingFor(b,d).filter(m=>m.status!=='found')}
+function missingLabel(m){return `${m.qty&&m.qty>1?m.qty+' × ':''}${m.item||m.what||'Gear'}`}
+function addMissingItem({booth,date,item,qty,note,by,role}){
+ const m={id:'miss'+Date.now()+Math.random().toString(36).slice(2,7),booth,date,
+  item,what:item,qty:Math.max(1,parseInt(qty,10)||1),note:note||'',by:by||'',role:role||'lead',
+  t:Date.now(),status:'missing',resolvedBy:'',resolvedAt:null};
+ S.missing=S.missing||[];S.missing.unshift(m);
+ notify('missing',`🧩 Missing gear at ${booth} (${date}): ${missingLabel(m)} — reported by ${m.by} (${m.role})${m.note?' · '+m.note:''}`);
+ save();return m;
+}
+function resolveMissing(id,context){
+ const m=(S.missing||[]).find(x=>x.id===id);if(!m||m.status==='found')return;
+ let who='Management';
+ if(context==='cage'){who=cageName();if(!who)return}
+ else if(context==='lead')who=cur.name||'Lead';
+ m.status='found';m.resolvedBy=who;m.resolvedAt=Date.now();
+ notify('missing',`✅ Missing gear found at ${m.booth} (${m.date}): ${missingLabel(m)} — marked found by ${who} (${context})`);
+ save();render();
+}
+function missingListHtml(b,d,context){
+ const items=missingFor(b,d),open=items.filter(m=>m.status!=='found'),found=items.filter(m=>m.status==='found');
+ if(!items.length)return context==='lead'?'<p class="muted">🧩 No missing gear reported for this booth today.</p>':'';
+ return `<h3>🧩 Missing gear (${open.length} open${found.length?', '+found.length+' found':''})</h3>`+
+  open.map(m=>`<p style="border:2px solid #dc2626;border-radius:10px;padding:10px">🧩 <b>${esc(missingLabel(m))}</b>
+   <span class="muted">reported by ${esc(m.by||'—')} (${esc(m.role||'lead')}) · ${new Date(m.t).toLocaleTimeString()}</span>
+   ${m.note?'<br>Note: '+esc(m.note):''}<br>
+   <button class="good" onclick="resolveMissing('${m.id}','${context}')">✅ Mark found / resolved</button></p>`).join('')+
+  found.map(m=>`<p class="green">✅ <b>${esc(missingLabel(m))}</b> — found by ${esc(m.resolvedBy||'—')}
+   <span class="muted">(reported by ${esc(m.by||'—')}, ${esc(m.role||'lead')}${m.note?' · '+esc(m.note):''})</span></p>`).join('');
+}
+function cageMissingHtml(booth,date,suffix){
+ return `${missingListHtml(booth,date,'cage')}
+ <h3>🧩 Missing gear — mark what's missing</h3>
+ <p class="muted">Short on gear for this package? List it here. Management and the booth lead see it right away. Add as many items as needed.</p>
+ <label>Missing item</label>
+ <input id="miss-item-${suffix}" autocomplete="off" placeholder="e.g. 8ft 12in truss">
+ <div class="row">
+  <div style="flex:1"><label>Qty missing</label><input id="miss-qty-${suffix}" type="number" min="1" value="1"></div>
+  <div style="flex:2"><label>Note (optional)</label><input id="miss-note-${suffix}" autocomplete="off" placeholder="e.g. only 2 in cage, need 4 more"></div>
+ </div>
+ <button class="bad" style="width:100%" onclick="cageAddMissing('${esc(booth).replace(/'/g,"\\'")}','${esc(date)}','${suffix}')">🧩 Missing gear — add item</button>`;
+}
+function cageAddMissing(booth,date,suffix){
+ const n=cageName();if(!n)return;
+ const item=($('#miss-item-'+suffix)?.value||'').trim();
+ if(!item){alert('Write what gear is missing first.');return}
+ const qty=$('#miss-qty-'+suffix)?.value||1;
+ const note=($('#miss-note-'+suffix)?.value||'').trim();
+ addMissingItem({booth,date,item,qty,note,by:n,role:'cage'});
+ alert('Missing gear saved ✅ Management + booth lead can see it.');
+ render();
+}
+function mgmtMissingBlock(){
+ const open=(S.missing||[]).filter(m=>m.status!=='found');
+ const todayOpen=open.filter(m=>m.date===cur.date);
+ const foundToday=(S.missing||[]).filter(m=>m.date===cur.date&&m.status==='found');
+ const stuck=boothsOn(cur.date).map(h=>({h,p:pkgPeek(cur.date,h.booth)}))
+  .filter(x=>(x.p.needs&&!x.p.delivered)||(x.p.built&&!x.p.delivered)||(x.p.claimed&&!x.p.built));
+ return `<h3>🧩 Missing gear / stuck packages (${todayOpen.length} open today${open.length>todayOpen.length?', '+open.length+' open all days':''})</h3>
+ ${todayOpen.length?todayOpen.map(m=>{if(!m.id)m.id='miss'+(m.t||Date.now())+Math.random().toString(36).slice(2,7);
+   return `<p style="border:2px solid #dc2626;border-radius:10px;padding:10px">🧩 <b>${esc(m.booth)}</b> (${esc(m.date)}): <b>${esc(missingLabel(m))}</b>
+   <span class="muted">reported by ${esc(m.by||'—')} (${esc(m.role||'lead')}) · ${new Date(m.t).toLocaleTimeString()}</span>
+   ${m.note?'<br>Note: '+esc(m.note):''}<br>
+   <button class="good" onclick="resolveMissing('${m.id}','management')">✅ Mark found / resolved</button></p>`}).join('')
+  :'<p class="green">No open missing gear today.</p>'}
+ ${open.filter(m=>m.date!==cur.date).map(m=>`<p class="amber">🧩 <b>${esc(m.booth)}</b> (${esc(m.date)}): ${esc(missingLabel(m))} <span class="muted">(${esc(m.by||'—')}, ${esc(m.role||'lead')})</span></p>`).join('')}
+ ${foundToday.map(m=>`<p class="green">✅ <b>${esc(m.booth)}</b>: ${esc(missingLabel(m))} — found by ${esc(m.resolvedBy||'—')}</p>`).join('')}
+ ${stuck.length?`<p><b>📦 Stuck / in-progress packages today:</b></p>`+stuck.map(x=>
+   `<p>📦 <b>${esc(x.h.booth)}</b> — ${esc(gearStatus(cur.date,x.h.booth))}${x.p.claimed?' · cage: '+esc(x.p.builtBy||x.p.claimed):''}</p>`).join('')
+  :'<p class="muted">No stuck packages today.</p>'}
+ <h3>⏳ Waiting-on</h3>
+ ${S.waiting.filter(m=>m.date===cur.date).map(m=>`<p>⏳ <b>${esc(m.booth)}</b> waiting on ${esc(m.what)}</p>`).join('')||'<p class="muted">Nothing waiting-on logged today.</p>'}`;
+}
+const PKG_STATUS={
+ 'crew-waiting':{label:'🚚 Crew waiting',cls:'amber',pri:0},
+ 'building':{label:'🔧 Building',cls:'amber',pri:1},
+ 'needs-building':{label:'🧰 Needs building',cls:'muted',pri:2},
+ 'built':{label:'📦 Built — waiting delivery',cls:'green',pri:3},
+ 'delivered':{label:'✅ Delivered',cls:'green',pri:4}};
+function pkgDefault(){return{needs:false,built:false,delivered:false,claimed:'',builtBy:'',builtDate:'',notes:''}}
+function pkgPeek(d,b){return S.packages[key(d,b)]||pkgDefault()}
+function pkgEnsure(k){return S.packages[k]=S.packages[k]||pkgDefault()}
+function pkgStatusId(p){
+ if(p.needs&&!p.delivered)return'crew-waiting';
+ if(p.delivered)return'delivered';
+ if(p.built)return'built';
+ if(p.claimed)return'building';
+ return'needs-building'}
+function cageBooths(){
+ return wholeShowBooths().map(b=>{
+  const pkgs=b.dates.map(d=>{const p=pkgPeek(d,b.booth);
+   return{date:d,p,k:key(d,b.booth),status:pkgStatusId(p)}});
+  let status='needs-building';
+  if(pkgs.some(x=>x.status==='crew-waiting'))status='crew-waiting';
+  else if(pkgs.some(x=>x.status==='building'))status='building';
+  else if(pkgs.some(x=>x.status==='built'))status='built';
+  else if(pkgs.length&&pkgs.every(x=>x.status==='delivered'))status='delivered';
+  const relevant=pkgs.find(x=>x.status==='crew-waiting')
+   ||pkgs.find(x=>x.status==='building')
+   ||pkgs.find(x=>x.status==='built')
+   ||pkgs.find(x=>x.status!=='delivered')
+   ||pkgs[pkgs.length-1];
+  const miss=openMissingFor(b.booth);
+  return{...b,pkgs,status,relevant,missingOpen:miss.length,missingItems:miss};
+ }).sort((a,b)=>PKG_STATUS[a.status].pri-PKG_STATUS[b.status].pri||(b.missingOpen>0)-(a.missingOpen>0)||a.booth.localeCompare(b.booth));
+}
+let _cageList=[];
+function selectCageBooth(b){
+ cur.cageBooth=b||'';
+ const cb=b?cageBooths().find(x=>x.booth===b):null;
+ cur.cageDate=cb&&cb.relevant?cb.relevant.date:'';
+ render();
+}
+function openCageBoothIdx(i){const b=_cageList[i];if(b)selectCageBooth(b.booth)}
+function pkgButtons(k,booth,p){
+ return `${!p.claimed&&!p.built?`<button onclick="pkgClaim('${k}')">🙋 Claim / start building</button>`:''}
+ ${p.claimed&&!p.built?`<button class="good" onclick="pkgBuilt('${k}')">✅ Built</button>`:''}
+ ${p.built&&!p.delivered?`<button class="good" onclick="pkgDelivered('${k}','${esc(booth).replace(/'/g,"\\'")}')">🚚 Delivered to booth</button>`:''}`;
+}
+function cageDetailHtml(cb){
+ if(!cb)return'';
+ if(!cb.dates.includes(cur.cageDate))cur.cageDate=cb.relevant?cb.relevant.date:cb.dates[0];
+ const d=cur.cageDate,k=key(d,cb.booth),p=pkgPeek(d,cb.booth),st=PKG_STATUS[pkgStatusId(p)];
+ return `<div class="card" style="border:2px solid ${p.needs&&!p.delivered?'#d97706':'#2563eb'}">
+ <div class="big" style="font-size:23px">📦 ${esc(cb.booth)}${p.needs&&!p.delivered?' 🚚':''}${openMissingFor(cb.booth,d).length?' 🧩':''}</div>
+ <p>Booth # <b>${esc(cb.booth_no||'—')}</b> · Column <b>${esc(cb.hall||'—')}</b> · Job # <b>${esc(cb.order||'—')}</b><br>
+ Crew dates: <b>${esc(cb.first)}</b>${cb.last!==cb.first?' → <b>'+esc(cb.last)+'</b>':''} (${cb.dates.length} day${cb.dates.length>1?'s':''})<br>
+ Package: <span class="${st.cls}"><b>${st.label}</b></span> · Gear on booth card: <b>${esc(gearStatus(d,cb.booth))}</b></p>
+ <label>Package for crew day (only ${esc(cb.booth)} days)</label>
+ <select onchange="cur.cageDate=this.value;render()">
+ ${cb.pkgs.map(x=>`<option value="${esc(x.date)}" ${x.date===d?'selected':''}>${esc(x.date)} — ${PKG_STATUS[x.status].label}</option>`).join('')}
+ </select>
+ <table><tr><th>Needs delivery</th><th>Package built?</th><th>Date built</th><th>Built by</th><th>Delivered</th><th>Notes</th></tr>
+ <tr><td>${p.needs?'<span class="amber"><b>YES — crew waiting</b></span>':'—'}</td>
+ <td>${p.built?'<span class="green">Built ✅</span>':p.claimed?'Building ('+esc(p.claimed)+')':'Not built'}</td>
+ <td>${esc(p.builtDate||'—')}</td><td>${esc(p.builtBy||'—')}</td>
+ <td>${p.delivered?'<span class="green">Delivered ✅</span>':'—'}</td>
+ <td><input value="${esc(p.notes||'')}" onchange="pkgNote('${k}',this.value)" placeholder="Notes"></td></tr></table>
+ ${boothNotesHtml(cb.booth)}${boothFilesHtml(cb.booth,'cage')}
+ ${cageMissingHtml(cb.booth,d,'detail')}
+ ${pkgButtons(k,cb.booth,p)}
+ ${pkgResetButton(k,cb.booth,d,p,true)}
+ <button class="alt" onclick="selectCageBooth('')">Show all booths</button>
+ </div>`;
+}
+function renderCageList(){
+ const el=$('#cagelist');if(!el)return;
+ const q=cur.cageQuery.trim().toLowerCase();
+ const list=cageBooths().filter(b=>
+  (cur.cageFilter==='all'||(cur.cageFilter==='missing-gear'?b.missingOpen>0:b.status===cur.cageFilter))&&
+  (!q||b.booth.toLowerCase().includes(q)||String(b.booth_no).toLowerCase().includes(q)
+   ||String(b.order).toLowerCase().includes(q)||String(b.hall||'').toLowerCase().includes(q)));
+ _cageList=list;
+ el.innerHTML=`<p class="muted">${list.length} booth${list.length===1?'':'s'}${cur.cageFilter==='missing-gear'?' — 🧩 Missing gear':cur.cageFilter!=='all'?' — '+PKG_STATUS[cur.cageFilter].label:''}${q?' matching “'+esc(cur.cageQuery)+'”':''}. Crew-waiting booths are first.</p>`+
+ (list.map((b,i)=>{const st=PKG_STATUS[b.status],rp=b.relevant?b.relevant.p:{};
+  return `<div class="card" style="margin:8px 0${b.missingOpen?';border:2px solid #dc2626':b.status==='crew-waiting'?';border:2px solid #d97706':''}">
+  <div class="big" style="font-size:21px;cursor:pointer" onclick="openCageBoothIdx(${i})">${esc(b.booth)}${b.status==='crew-waiting'?' 🚚':''}${b.missingOpen?' 🧩':''}</div>
+  ${b.missingOpen?`<p class="red"><b>🧩 ${b.missingOpen} missing item${b.missingOpen===1?'':'s'}:</b> ${b.missingItems.map(m=>esc(missingLabel(m))+' ('+esc(m.date)+', '+esc(m.by||'')+' '+esc(m.role||'lead')+')').join(' · ')}</p>`:''}
+  <p>Booth # <b>${esc(b.booth_no||'—')}</b> · Column <b>${esc(b.hall||'—')}</b> · Job # <b>${esc(b.order||'—')}</b><br>
+  Crew dates: <b>${esc(b.first)}</b>${b.last!==b.first?' → <b>'+esc(b.last)+'</b>':''} (${b.dates.length} day${b.dates.length>1?'s':''})<br>
+  Package: <span class="${st.cls}"><b>${st.label}</b></span>${b.relevant?' <span class="muted">('+esc(b.relevant.date)+')</span>':''}${rp.builtBy?' · Built by <b>'+esc(rp.builtBy)+'</b>'+(rp.builtDate?' '+esc(rp.builtDate):''):rp.claimed?' · Building: <b>'+esc(rp.claimed)+'</b>':''}${rp.notes?'<br><span class="muted">Notes: '+esc(rp.notes)+'</span>':''}</p>
+  <button onclick="openCageBoothIdx(${i})">📦 Open package</button>
+  </div>`}).join('')||'<p class="muted">No booth packages match that search/filter.</p>');
+}
+function cageView(){
+ const mode=cur.cageMode==='day'?'day':'all';
+ const all=cageBooths();
+ const counts={};all.forEach(b=>counts[b.status]=(counts[b.status]||0)+1);
+ const selected=cur.cageBooth?all.find(b=>b.booth===cur.cageBooth):null;
+ const head=`<button class="alt" onclick="cur.view='home';render()">← Back</button>
+ <div class="card"><div class="big">📦 Cage — Packages</div>
+ <div class="row">
+  <button class="${mode==='all'?'':'alt'}" style="width:100%" onclick="cur.cageMode='all';render()">📦 All booths (${all.length})</button>
+  <button class="${mode==='day'?'':'alt'}" style="width:100%" onclick="cur.cageMode='day';render()">📅 By day</button>
+ </div>
+ <label>Your name (cage crew)</label><input id="cagename" placeholder="Your name" value="${esc(localStorage.getItem('cp_cage_name')||'')}" oninput="localStorage.setItem('cp_cage_name',this.value)">
+ <p class="muted">No leader needed: claim a package, build it, deliver it. Your name stamps automatically. Booths flagged 🚚 have crew waiting.</p>${feedbackButton('cage','cage',cur.cageBooth||'')}`;
+ if(mode==='all'){
+  const alpha=[...all].sort((a,b)=>a.booth.localeCompare(b.booth));
+  $('#app').innerHTML=head+`
+  <label>Find a booth package — all ${all.length} booths, any day</label>
+  <select id="cageboothsel" onchange="selectCageBooth(this.value)">
+   <option value="">All booths — pick one…</option>
+   ${alpha.map(b=>`<option value="${esc(b.booth)}" ${b.booth===cur.cageBooth?'selected':''}>${esc(b.booth)} — #${esc(b.booth_no||'—')} · ${esc(b.hall||'—')} · ${PKG_STATUS[b.status].label}${b.missingOpen?' · 🧩 '+b.missingOpen+' missing':''}</option>`).join('')}
+  </select>
+  <label>Search booth, booth #, job # or column</label>
+  <input id="cageq" autocomplete="off" placeholder="e.g. Aiper or 52311" value="${esc(cur.cageQuery)}"
+   oninput="cur.cageQuery=this.value;renderCageList()">
+  <label>Package status</label>
+  <select id="cagefilter" onchange="cur.cageFilter=this.value;renderCageList()">
+   <option value="all" ${cur.cageFilter==='all'?'selected':''}>All statuses (${all.length})</option>
+   ${Object.keys(PKG_STATUS).map(id=>`<option value="${id}" ${cur.cageFilter===id?'selected':''}>${PKG_STATUS[id].label} (${counts[id]||0})</option>`).join('')}
+   <option value="missing-gear" ${cur.cageFilter==='missing-gear'?'selected':''}>🧩 Missing gear (${all.filter(b=>b.missingOpen).length})</option>
+  </select>
+  </div>
+  ${cageDetailHtml(selected)}
+  <div id="cagelist"></div>`;
+  renderCageList();
+  return;
+ }
+ const list=boothsOn(cur.date).map(r=>{const k=key(cur.date,r.booth);
+  return{r,p:pkgPeek(cur.date,r.booth),k}}).sort((a,b)=>(b.p.needs&&!b.p.delivered)-(a.p.needs&&!a.p.needs)||a.r.booth.localeCompare(b.r.booth));
+ $('#app').innerHTML=head+`${dateSel()}
+ <table><tr><th>Booth</th><th>Booth #</th><th>Job #</th><th>Needs delivery</th><th>Package built?</th><th>Date built</th><th>Built by</th><th>Delivered</th><th>Notes</th></tr>
+ ${list.map(({r,p,k},bi)=>`<tr style="${p.needs&&!p.delivered?'background:#451a03':''}">
+  <td><b>${esc(r.booth)}</b>${p.needs&&!p.delivered?' 🚚':''}${openMissingFor(r.booth,cur.date).length?' 🧩 '+openMissingFor(r.booth,cur.date).length+' missing':''}</td><td>${esc(r.booth_no)}</td><td>${esc(r.order)}</td>
+  <td>${p.needs?'<span class="amber"><b>YES — crew waiting</b></span>':'—'}</td>
+  <td>${p.built?'<span class="green">Built ✅</span>':p.claimed?'Building ('+esc(p.claimed)+')':'Not built'}</td>
+  <td>${esc(p.builtDate||'—')}</td><td>${esc(p.builtBy||'—')}</td>
+  <td>${p.delivered?'<span class="green">Delivered ✅</span>':'—'}</td>
+  <td><input value="${esc(p.notes||'')}" onchange="pkgNote('${k}',this.value)" placeholder="Notes"></td></tr>
+  <tr><td colspan="9">${boothNotesHtml(r.booth)}${boothFilesHtml(r.booth,'cage')}${cageMissingHtml(r.booth,cur.date,'day'+bi)}${pkgButtons(k,r.booth,p)}${pkgResetButton(k,r.booth,cur.date,p,false)}</td></tr>`).join('')}
+ </table></div>`;
+}
+function cageName(){const n=$('#cagename').value.trim();if(!n){alert('Put your name in first.');return null}
+ localStorage.setItem('cp_cage_name',n);return n}
+function pkgClaim(k){const n=cageName();if(!n)return;pkgEnsure(k).claimed=n;save();render()}
+function pkgBuilt(k){const n=cageName();if(!n)return;const p=pkgEnsure(k);
+ p.built=true;p.builtBy=n;p.builtDate=new Date().toLocaleDateString('en-US');save();render()}
+function pkgDelivered(k,booth){const n=cageName();if(!n)return;pkgEnsure(k).delivered=true;
+ notify('gear',`✅ Gear delivered to ${booth} by ${n}`);save();render()}
+function pkgNote(k,v){pkgEnsure(k).notes=v;save()}
+/* ===== MANAGEMENT DATA CLEANUP (Richard 2026-12-24) =====
+   Test work (e.g. Aiper package marked built) lives in localStorage on
+   the phone that did it until backend sync is wired. Reset/clear is
+   management-only: cur.mgmt is set only after the PIN in mgmtGate(),
+   and every destructive action confirms first. Crew/cage without the
+   PIN never see a delete/reset button and the functions refuse. */
+function requireMgmt(){
+ if(cur.mgmt)return true;
+ alert('Management only. Enter the management PIN first — crew and cage cannot delete or reset data.');
+ return false;
+}
+function pkgHasState(p){return !!(p&&(p.needs||p.built||p.delivered||p.claimed||p.builtBy||p.builtDate||p.notes))}
+function pkgResetButton(k,booth,date,p,showHint){
+ if(!cur.mgmt)return showHint?'<p class="muted">Package reset is management-only (PIN) — crew/cage cannot delete package work.</p>':'';
+ if(!pkgHasState(p))return showHint?'<p class="muted">🔐 Management: package is already at “Needs building” — nothing to reset.</p>':'';
+ return `<button class="bad" onclick="pkgReset('${String(k).replace(/'/g,"\\'")}','${esc(booth).replace(/'/g,"\\'")}','${esc(date)}')">🗑️ Reset package (management)</button>`;
+}
+function pkgReset(k,booth,date){
+ if(!requireMgmt())return;
+ const p=S.packages[k];
+ if(!pkgHasState(p)){alert(`${booth} package for ${date} is already at “Needs building”.`);render();return}
+ if(!confirm(`Reset the ${booth} package for ${date}?\n\nThis clears claim / built / delivered, built-by name, date built, crew-waiting flag, and notes, back to “Needs building”.\n\nThis only clears data on this device until backend sync is wired. This cannot be undone.`))return;
+ delete S.packages[k];
+ if(S.gearReq)delete S.gearReq[k];
+ save();render();
+ alert(`${booth} package for ${date} reset ✅ It is back to “Needs building”.`);
+}
+function pkgResetSelected(){
+ if(!requireMgmt())return;
+ const sel=document.querySelector('#clear-pkg-select');
+ const k=sel?sel.value:'';
+ if(!k){alert('Pick a booth package to reset first.');return}
+ const i=k.indexOf('|');
+ pkgReset(k,k.slice(i+1),k.slice(0,i));
+}
+function clearCounts(d){
+ const prefix=d+'|';
+ const prefixed=o=>Object.keys(o||{}).filter(k=>k.startsWith(prefix)).length;
+ return{
+  checkins:prefixed(S.check)+prefixed(S.attend),
+  messages:(S.msgs||[]).filter(m=>m.date===d).length,
+  requests:(S.requests||[]).filter(r=>r.date===d).length+(S.supRequests||[]).filter(r=>r.date===d).length+(S.missing||[]).filter(m=>m.date===d).length+(S.waiting||[]).filter(m=>m.date===d).length,
+  checks:(S.supChecks||[]).filter(c=>c.date===d).length+(S.pmChecks||[]).filter(c=>c.date===d).length,
+  tickets:(S.tickets||[]).filter(t=>t.date===d).length+prefixed(S.finished)
+ };
+}
+function clearDayData(kind){
+ if(!requireMgmt())return;
+ const d=cur.date,prefix=d+'|',counts=clearCounts(d);
+ const labels={checkins:'check-ins / attendance',messages:'messages',requests:'requests (assignment + rigging supervisor + missing gear/waiting-on)',checks:'rigging supervisor + PM checks',tickets:'work tickets + finished marks'};
+ if(!counts[kind]){alert(`No ${labels[kind]} saved for ${d} on this device.`);return}
+ if(!confirm(`Clear ${counts[kind]} ${labels[kind]} for ${d}?\n\nWork day shown above is ${d} — change it first if you meant another day.\nThis only clears data on this device until backend sync is wired. This cannot be undone.`))return;
+ if(kind==='checkins'){
+  [S.check,S.attend].forEach(o=>Object.keys(o||{}).filter(k=>k.startsWith(prefix)).forEach(k=>delete o[k]));
+ }else if(kind==='messages'){
+  S.msgs=(S.msgs||[]).filter(m=>m.date!==d);
+ }else if(kind==='requests'){
+  S.requests=(S.requests||[]).filter(r=>r.date!==d);
+  S.supRequests=(S.supRequests||[]).filter(r=>r.date!==d);
+  S.missing=(S.missing||[]).filter(m=>m.date!==d);
+  S.waiting=(S.waiting||[]).filter(m=>m.date!==d);
+ }else if(kind==='checks'){
+  S.supChecks=(S.supChecks||[]).filter(c=>c.date!==d);
+  S.pmChecks=(S.pmChecks||[]).filter(c=>c.date!==d);
+ }else if(kind==='tickets'){
+  S.tickets=(S.tickets||[]).filter(t=>t.date!==d);
+  Object.keys(S.finished||{}).filter(k=>k.startsWith(prefix)).forEach(k=>delete S.finished[k]);
+ }
+ save();render();
+ alert(`Cleared ✅ ${labels[kind]} for ${d} removed from this device.`);
+}
+function fullResetSiteData(){
+ if(!requireMgmt())return;
+ if(!confirm('FULL RESET — clear ALL site data on this device?\n\nThis removes check-ins, messages, requests, checks, tickets, cage packages, assignments made in the site, added booth days, supervisor/PM name lists, notifications, and alert settings saved on this phone/browser.\n\nIt does not change the PM Workbook or other phones. Until backend sync is wired, test data lives on the device that created it.\n\nThis cannot be undone.'))return;
+ const typed=prompt('Type RESET to confirm full reset of site data on this device:');
+ if(typed!=='RESET'){alert('Full reset cancelled — nothing was cleared.');return}
+ localStorage.removeItem('cp_official_v1');
+ localStorage.removeItem('cp_cage_name');
+ S={assign:{},attend:{},check:{},msgs:[],tickets:[],finished:{},requests:[],packages:{},gearReq:{},missing:[],waiting:[],notifs:[],files:{},earlyBooths:[],supRequests:[],riggingSupervisors:[],supChecks:[],pmChecks:[],pmNames:[],pushSub:null,pushOn:false};
+ for(let i=rows.length-1;i>=0;i--)if(rows[i].early)rows.splice(i,1);
+ rebuildDates();
+ if(!dates.includes(cur.date))cur.date=dates.includes(today)?today:(dates.find(d=>new Date(d)>=new Date(today))||dates[0]);
+ cur.name='';cur.booth=null;cur.cageBooth='';cur.cageDate='';cur.view='mgmt';cur.mgmt=true;
+ save();render();
+ alert('Full reset done ✅ Site data on this device is cleared.');
+}
+function clearTestDataBlock(){
+ const d=cur.date,counts=clearCounts(d);
+ const pkgs=Object.entries(S.packages||{}).filter(([,p])=>pkgHasState(p))
+  .map(([k,p])=>{const i=k.indexOf('|');return{k,date:k.slice(0,i),booth:k.slice(i+1),p}})
+  .sort((a,b)=>new Date(a.date)-new Date(b.date)||a.booth.localeCompare(b.booth));
+ const btn=(kind,label)=>`<button class="warn" ${counts[kind]?'':'disabled'} onclick="clearDayData('${kind}')">Clear ${label} (${counts[kind]})</button>`;
+ return `<div class="card" style="margin:12px 0;border:2px solid #dc2626">
+ <h3>🗑️ Clear test data <span class="pill">management only</span></h3>
+ <p class="muted">For test work like a package marked built by mistake. Until backend sync is wired, site data lives on the phone/browser that created it — clear it on that same device. Selective clears below use the Work day selected above: <b>${esc(d)}</b>.</p>
+ <label>Reset one booth package</label>
+ ${pkgs.length?`<select id="clear-pkg-select">${pkgs.map(x=>`<option value="${esc(x.k)}">${esc(x.booth)} — ${esc(x.date)} — ${PKG_STATUS[pkgStatusId(x.p)].label}${x.p.builtBy?' · built by '+esc(x.p.builtBy):x.p.claimed?' · building: '+esc(x.p.claimed):''}</option>`).join('')}</select>
+ <button class="bad" onclick="pkgResetSelected()">🗑️ Reset selected package</button>`
+ :'<p class="muted">No booth packages have claim/built/delivered work saved on this device.</p>'}
+ <h4>Clear selected day (${esc(d)}) only</h4>
+ <div class="row">${btn('checkins','check-ins')}${btn('messages','messages')}</div>
+ <div class="row">${btn('requests','requests')}${btn('checks','supervisor + PM checks')}</div>
+ <div class="row">${btn('tickets','tickets + finished marks')}</div>
+ <h4>Full reset</h4>
+ <p class="muted">Clears everything saved by this site on this device, including added booth days and name lists. Does not change the PM Workbook.</p>
+ <button class="bad" style="width:100%" onclick="fullResetSiteData()">⚠️ Full reset site data on this device</button>
+ </div>`;
+}
+</script>
+<script>
+/* ===== WORK TICKET ===== */
+let addedPos=[];
+/* Multiple work tickets per booth per day (Richard 2026-12-24):
+   morning/evening crew, return visit, extra work = Ticket 1, Ticket 2... */
+function ticketsFor(b,date){return S.tickets.filter(t=>t.booth===b&&t.date===date)
+ .slice().sort((a,b2)=>(a.num||0)-(b2.num||0)||a.t-b2.t)}
+function ticketNum(t){if(t.num)return t.num;
+ const list=ticketsFor(t.booth,t.date);const i=list.indexOf(t);return i>=0?i+1:1}
+function ticketLabel(t){const total=ticketsFor(t.booth,t.date).length;
+ return `Ticket ${ticketNum(t)} of ${Math.max(total,ticketNum(t))}`}
+function ticketPdfName(t){const d=String(t.date||'').split('/');
+ const iso=d.length===3?`${d[2]}-${String(d[0]).padStart(2,'0')}-${String(d[1]).padStart(2,'0')}`:String(t.date||'').replace(/[^0-9-]/g,'');
+ return `${String(t.booth||'booth').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}_${iso}_Ticket-${ticketNum(t)}.pdf`}
+function ticketSummary(b,date){const tk=ticketsFor(b,date);
+ const fin=tk.filter(t=>t.state==='finalized'||t.pm).length,pend=tk.length-fin;
+ return{tk,total:tk.length,fin,pend,
+  text:tk.length?`${tk.length} ticket${tk.length>1?'s':''} today · ${fin} finalized${pend?` · ${pend} awaiting PM`:''}`:'No tickets yet today'}}
+function startTicket(b){
+ const pend=ticketsFor(b,cur.date).filter(t=>!(t.state==='finalized'||t.pm));
+ if(pend.length&&!confirm(`${b} already has ${pend.map(t=>ticketLabel(t)).join(', ')} awaiting PM signature today. Start another separate ticket anyway?`))return;
+ cur.booth=b;cur.view='ticket';render()}
+function boothTicketsBlock(b){
+ const sum=ticketSummary(b,cur.date);
+ return `<h3>📝 Work tickets today — ${esc(b)} ${esc(cur.date)}</h3>
+ ${sum.tk.length?sum.tk.map(t=>`<p>${(t.state==='finalized'||t.pm)?'✅ <b>FINALIZED</b>':'🟡 <b>AWAITING PM SIGNATURE</b>'} — <b>${esc(ticketLabel(t))}</b>${t.purpose?' · '+esc(t.purpose):''} · lead ${esc(t.lead)} · client ${esc(t.client)}</p>`).join('')
+  :'<p class="muted">No work tickets submitted yet today.</p>'}
+ <p class="muted">Need more than one? Start another — morning crew, evening crew, a return visit, or extra work each gets its own numbered ticket, client signature, and PM sign-off.</p>`}
+function ticketView(){
+ const b=cur.booth; if(!b){cur.view='home';return render()}
+ const list=rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)})).filter(r=>r.date===cur.date&&r.booth===b);
+ const head=list[0]||{}, fin=S.finished[key(cur.date,b)]||{};
+ const existing=ticketsFor(b,cur.date), nextNum=existing.length+1;
+ $('#app').innerHTML=`<button class="alt noprint" onclick="cur.view='booth';render()">← Back to booth</button>
+ <div class="card" id="ticket"><h2>WORK TICKET ${nextNum} — ${esc(b)} ${esc(cur.date)} · ${esc(CONFIG.eventName)}</h2>
+ ${existing.length?`<p class="amber"><b>This will be Ticket ${nextNum} for ${esc(b)} today.</b> Earlier today: ${existing.map(t=>esc(ticketLabel(t))+' ('+((t.state==='finalized'||t.pm)?'finalized':'awaiting PM')+(t.purpose?', '+esc(t.purpose):'')+')').join('; ')}. This ticket is separate — its own labor, accomplished, lifts, client signature, and PM sign-off.</p>`:''}
+ <label>What is this ticket for?</label><select id="tpurpose"><option>Main crew</option><option>Morning crew</option><option>Evening crew</option><option>Return visit</option><option>Extra work</option><option>Other</option></select>
+ <p><b>Booth:</b> ${esc(b)} &nbsp; <b>Booth #:</b> ${esc(head.booth_no||'')} &nbsp; <b>Column:</b> ${esc(head.hall||'')} &nbsp; <b>Order #:</b> ${esc(head.order||'')} &nbsp; <b>Date:</b> ${cur.date}<br>
+ <b>Crew Lead:</b> ${esc(cur.name)}</p>
+ <h3>Booth status</h3>${['Motors Hung','Truss Up','Sign Built','Sign Hung','Sign Focused','Complete'].map(s=>
+  `<label class="chk"><input type="checkbox" class="tstat" value="${s}"> ${s}</label>`).join('')}
+ <label>Onsite additions</label><input id="tadd" placeholder="Anything added onsite">
+ <label>What was accomplished? (required)</label><textarea id="tacc" rows="3">${esc(fin.acc||'')}</textarea>
+ <label>Need to return?</label><select id="tret"><option>No</option><option ${fin.ret==='Yes'?'selected':''}>Yes</option></select>
+ <label>If yes, what's left / why?</label><input id="tleft" value="${esc(fin.left||'')}">
+ <label>Delays / challenges</label><input id="tdelay" value="${esc(fin.delay||'')}">
+ <label>Boom Lifts</label><div class="row"><input id="tlifts_n" type="number" min="0" placeholder="Number of booms"><input id="tlifts_h" type="number" min="0" step="0.5" placeholder="Hours used"></div>
+ <label>Scissor Lift</label><div class="row"><input id="tscissor_n" type="number" min="0" placeholder="Quantity"><input id="tscissor_h" type="number" min="0" step="0.5" placeholder="Hours used"></div>
+ <label>Forklift</label><div class="row"><input id="tforklift_n" type="number" min="0" placeholder="Quantity"><input id="tforklift_h" type="number" min="0" step="0.5" placeholder="Hours used"></div>
+ <h3>Labor actuals — every position must be accounted for</h3>
+ <table><tr><th>Position</th><th>Name</th><th>Worked?</th><th>Start</th><th>End</th><th>Meal</th><th>Reason if not used</th></tr>
+ ${list.map((r,j)=>{const ck=S.check[key(cur.date,b)+'|'+r._name]||{};
+  const fmt=t=>t?new Date(t).toTimeString().slice(0,5):'';
+  return `<tr><td>${esc(r.position.replace(/^LAS - /,''))}</td><td>${r._name?esc(r._name):'<span class="red">UNFILLED</span>'}</td>
+  <td><select id="tw${j}"><option value="yes">Worked</option><option value="no">Not used</option></select></td>
+  <td><input type="time" id="ts${j}" value="${fmt(ck.in)}"></td><td><input type="time" id="te${j}" value="${fmt(ck.out)}"></td>
+  <td><input id="tm${j}" placeholder="0.5" style="width:60px"></td>
+  <td><select id="tr${j}"><option value="">—</option>${['No-show','Sent home early','Not needed','Replaced by','Client cancelled','Other'].map(x=>`<option>${x}</option>`).join('')}</select></td></tr>`}).join('')}
+ ${addedPos.map((p,j)=>`<tr><td>${esc(p.pos)}</td><td>${esc(p.name)}</td><td>Added</td><td colspan="4">Reason: ${esc(p.reason)}</td></tr>`).join('')}
+ </table>
+ <h3>Add a position (reason required)</h3>
+ <div class="row"><input id="apname" placeholder="Name"><input id="appos" placeholder="Position"><input id="apreason" placeholder="Why added? (required)"></div>
+ <button class="alt" onclick="addPos()">+ Add position</button>
+ <label>Photo on ticket (optional)</label><input type="file" accept="image/*" onchange="ticketPhoto(this)"><div id="tphoto"></div>
+ <h3>Client acceptance</h3>
+ <p class="muted">By signing, client accepts the work described above as complete for today.</p>
+ <label>Client printed name (required)</label><input id="tclient">
+ <label>Client signature — sign once with finger (required). This one signature appears on both pages of the ticket.</label>
+ <canvas class="sig" id="sig" width="700" height="160"></canvas>
+ <button class="alt noprint" onclick="clearSig()">Clear signature</button>
+ <button class="good noprint" style="width:100%;font-size:20px" onclick="submitTicket(${list.length})">Submit signed Ticket ${nextNum}</button>
+ <p class="muted noprint">On submit: ticket goes to management as <b>awaiting PM signature</b> — it is not finalized until a PM reviews, can make changes, and signs in the manager portal. Only then is the final PDF generated/saved (live version: Drive “worktickets/&lt;Booth&gt;” booth subfolder + spreadsheet link).</p>
+ </div>`;
+ initSig();
+}
+let sigDrawn=false;
+function initSig(id){const c=$(id||'#sig');if(!c)return;const x=c.getContext('2d');x.lineWidth=3;x.lineCap='round';let down=false;
+ const pos=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;
+  return[(t.clientX-r.left)*c.width/r.width,(t.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{down=true;sigDrawn=true;c.dataset.drawn='1';const[a,b]=pos(e);x.beginPath();x.moveTo(a,b)};
+ c.onpointermove=e=>{if(!down)return;const[a,b]=pos(e);x.lineTo(a,b);x.stroke()};
+ c.onpointerup=()=>down=false}
+function clearSig(id){const c=$(id||'#sig');c.getContext('2d').clearRect(0,0,c.width,c.height);sigDrawn=false;delete c.dataset.drawn}
+function addPos(){const n=$('#apname').value.trim(),p=$('#appos').value.trim(),r=$('#apreason').value.trim();
+ if(!n||!p||!r)return alert('Added positions need name, position, AND a reason.');
+ addedPos.push({name:n,pos:p,reason:r});render()}
+function ticketPhoto(input){const f=input.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{window._tphoto=rd.result;$('#tphoto').innerHTML=`<img src="${rd.result}" style="max-width:100%;border-radius:10px">`};rd.readAsDataURL(f)}
+function submitTicket(n){
+ if(!$('#tacc').value.trim())return alert('What was accomplished is required.');
+ if($('#tret').value==='Yes'&&!$('#tleft').value.trim())return alert("Say what's left if you need to return.");
+ for(let j=0;j<n;j++){if($('#tw'+j).value==='no'&&!$('#tr'+j).value)
+   return alert('Every unused position needs a reason (row '+(j+1)+').');
+  if($('#tw'+j).value==='yes'&&$('#ts'+j).value&&$('#te'+j).value&&$('#te'+j).value<$('#ts'+j).value)
+   return alert('End time is before start time (row '+(j+1)+'). Fix it.');}
+ if(!$('#tclient').value.trim())return alert('Client printed name is required.');
+ if(!sigDrawn)return alert('Client signature is required — have them sign with a finger.');
+ const list=rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)})).filter(r=>r.date===cur.date&&r.booth===cur.booth);
+ const actuals=list.map((r,j)=>({position:r.position.replace(/^LAS - /,''),name:r._name,worked:$('#tw'+j).value==='yes',
+  start:$('#ts'+j).value,end:$('#te'+j).value,meal:$('#tm'+j).value,reason:$('#tr'+j).value}));
+ const num=ticketsFor(cur.booth,cur.date).length+1;
+ const t={id:'t'+Date.now(),num,purpose:$('#tpurpose')?.value||'Main crew',booth:cur.booth,date:cur.date,lead:cur.name,acc:$('#tacc').value,client:$('#tclient').value,
+  additions:$('#tadd').value,ret:$('#tret').value,left:$('#tleft').value,delay:$('#tdelay').value,
+  lifts:{count:$('#tlifts_n').value,hours:$('#tlifts_h').value},scissor:{count:$('#tscissor_n').value,hours:$('#tscissor_h').value},forklift:{count:$('#tforklift_n').value,hours:$('#tforklift_h').value},
+  actuals,photo:window._tphoto||'',clientSig:$('#sig').toDataURL(),clientDate:new Date().toLocaleDateString(),
+  status:[...document.querySelectorAll('.tstat:checked')].map(x=>x.value),added:addedPos,t:Date.now(),edits:[],
+  state:'pending_pm',pm:null};
+ t.pdfFilename=ticketPdfName(t);
+ t.writeBack={mode:'append-below-previous-tickets-same-day',neverOverwriteEarlier:true,pdfFilename:t.pdfFilename};
+ S.tickets.unshift(t);addedPos=[];window._tphoto='';
+ notify('ticket',`📝 ${t.booth} ${t.date} ${ticketLabel(t)} (${t.purpose}) submitted by ${t.lead} (client: ${t.client}) — AWAITING PM SIGNATURE, not finalized`);save();
+ alert(`${ticketLabel(t)} submitted ✅ It is now awaiting PM signature in the manager portal — not finalized until the PM signs. Need another ticket for this booth today? Start one from the lead view.`);cur.view='booth';render();
+}
+/* ===== MANAGEMENT ===== */
+
+/* ===== BOOTH LISTS — Whole Show (separate) and Daily (separate), management only ===== */
+function boothStatusWhole(b){
+ const tk=S.tickets.filter(t=>t.booth===b);
+ const finT=tk.filter(t=>t.state==='finalized'||t.pm).length;
+ const pendT=tk.length-finT;
+ const finDays=Object.keys(S.finished).filter(k=>k.endsWith('|'+b)).length;
+ let label='Not started',cls='muted';
+ if(pendT){label='🟡 '+pendT+' ticket'+(pendT>1?'s':'')+' awaiting PM signature';cls='amber'}
+ else if(finT){label='✅ All tickets finalized';cls='green'}
+ else if(finDays){label='🏁 Finished';cls='green'}
+ const ticketDays=new Set(tk.map(t=>t.date)).size;
+ const detail=[finDays?finDays+' finished day'+(finDays>1?'s':''):'',
+  tk.length?tk.length+' ticket'+(tk.length>1?'s':'')+' over '+ticketDays+' day'+(ticketDays>1?'s':''):'',
+  pendT?pendT+' awaiting PM':'',
+  finT?finT+' finalized':''].filter(Boolean).join(' · ');
+ return{label,cls,detail};
+}
+function wholeShowBooths(){
+ const map=new Map();
+ rows.forEach((r,i)=>{let b=map.get(r.booth);
+  if(!b){b={booth:r.booth,booth_no:r.booth_no,hall:r.hall,order:r.order,dates:new Set(),total:0,leads:new Set()};map.set(r.booth,b)}
+  b.dates.add(r.date);b.total++;if(r.early){b.earlyDates=b.earlyDates||new Set();b.earlyDates.add(r.date)}
+  if(/lead/i.test(r.position)){const n=nameOf(r,i);if(n)b.leads.add(n)}});
+ return[...map.values()].map(b=>{const ds=[...b.dates].sort((x,y)=>new Date(x)-new Date(y));
+  return{...b,dates:ds,earlyDates:[...(b.earlyDates||[])].sort((x,y)=>new Date(x)-new Date(y)),first:ds[0],last:ds[ds.length-1],leads:[...b.leads],status:boothStatusWhole(b.booth)}});
+}
+function dailyBoothStatus(b){
+ const f=S.finished[key(cur.date,b)];
+ const sum=ticketSummary(b,cur.date);
+ if(sum.total&&sum.pend)return{label:`🟡 ${sum.fin} of ${sum.total} ticket${sum.total>1?'s':''} finalized · ${sum.pend} awaiting PM${f?' · lead marked finished for day':''}`,cls:'amber'};
+ if(sum.total&&!sum.pend)return{label:`✅ All ${sum.total} ticket${sum.total>1?'s':''} finalized${f?' · finished for day':''}`,cls:'green'};
+ if(f)return{label:'🏁 Finished — '+f.status,cls:'green'};
+ const ends=boothRows(cur.date,b).map(r=>parseTime(r.time_out,cur.date)).filter(Boolean);
+ if(ends.length){const end=new Date(Math.max(...ends)),mins=Math.round((end-new Date())/60000);
+  if(mins<0)return{label:'🔴 OVER TIME by '+(-mins)+' min',cls:'red'};
+  if(mins<=30)return{label:'🟡 '+mins+' min left of allotted time',cls:'amber'}}
+ return{label:'Not finished yet',cls:'muted'};
+}
+let _boothList=[];
+function openBoothIdx(i,selId){const b=_boothList[i];if(!b)return;
+ if(selId){const el=document.getElementById(selId);if(el)cur.date=el.value}
+ openBooth(b.booth)}
+function boothsView(){
+ if(!cur.mgmt){cur.view='home';return render()}
+ const tab=cur.boothTab;
+ $('#app').innerHTML=`<button class="alt" onclick="cur.view='mgmt';render()">← Back to management</button>
+ <div class="card"><div class="big">🏢 Booths</div>
+ <div class="row">
+  <button class="${tab==='whole'?'':'alt'}" style="width:100%" onclick="cur.boothTab='whole';render()">🏢 Whole Show</button>
+  <button class="${tab==='daily'?'':'alt'}" style="width:100%" onclick="cur.boothTab='daily';render()">📅 Daily</button>
+ </div>
+ ${tab==='daily'?dateSel():''}
+ <label>Search booth name or number</label>
+ <input id="bq" autocomplete="off" placeholder="e.g. Aiper or 52311" value="${esc(cur.boothQuery)}"
+  oninput="cur.boothQuery=this.value;renderBoothList()">
+ ${tab==='whole'?`<label>Sort by</label><select id="bsort" onchange="cur.boothSort=this.value;renderBoothList()">
+  <option value="name" ${cur.boothSort==='name'?'selected':''}>Booth name A–Z</option>
+  <option value="first" ${cur.boothSort==='first'?'selected':''}>First crew date</option>
+  <option value="number" ${cur.boothSort==='number'?'selected':''}>Booth number</option></select>`:''}
+ <div id="boothlist"></div></div>`;
+ renderBoothList();
+}
+function renderBoothList(){
+ const el=$('#boothlist');if(!el)return;
+ const q=cur.boothQuery.trim().toLowerCase();
+ const match=b=>!q||b.booth.toLowerCase().includes(q)||String(b.booth_no).toLowerCase().includes(q);
+ if(cur.boothTab==='whole'){
+  let list=wholeShowBooths().filter(match);
+  if(cur.boothSort==='first')list.sort((a,b)=>new Date(a.first)-new Date(b.first)||a.booth.localeCompare(b.booth));
+  else if(cur.boothSort==='number')list.sort((a,b)=>String(a.booth_no).localeCompare(String(b.booth_no),undefined,{numeric:true})||a.booth.localeCompare(b.booth));
+  else list.sort((a,b)=>a.booth.localeCompare(b.booth));
+  _boothList=list;
+  el.innerHTML=`<p class="muted">${list.length} booth${list.length===1?'':'s'} in the whole show${q?' matching “'+esc(cur.boothQuery)+'”':''}. Tap a booth to open its lead view.</p>`+
+  (list.map((b,i)=>`<div class="card" style="margin:8px 0">
+   <div class="big" style="font-size:21px;cursor:pointer" onclick="openBoothIdx(${i},'bd${i}')">${esc(b.booth)}</div>
+   <p>Booth # <b>${esc(b.booth_no)}</b> · Column <b>${esc(b.hall||'—')}</b> · Order ${esc(b.order||'—')}<br>
+   Crew dates: <b>${esc(b.first)}</b>${b.last!==b.first?' → <b>'+esc(b.last)+'</b>':''} (${b.dates.length} day${b.dates.length>1?'s':''})${b.earlyDates&&b.earlyDates.length?' · <span class="amber"><b>ADDED DAY: '+esc(b.earlyDates.join(', '))+'</b></span>':''}<br>
+   Total positions: <b>${b.total}</b> · Lead${b.leads.length>1?'s':''}: <b>${b.leads.length?esc(b.leads.join(', ')):'—'}</b><br>
+   Status: <span class="${b.status.cls}"><b>${b.status.label}</b></span>${b.status.detail?' <span class="muted">('+esc(b.status.detail)+')</span>':''}<br>
+   🦺 Rigging supervisor check: <b>${esc(supCheckSummary(b.booth))}</b><br>
+   📋 PM check: <b>${esc(pmCheckSummary(b.booth))}</b></p>
+   <div class="row"><select id="bd${i}">${b.dates.map(d=>`<option ${d===cur.date?'selected':''}>${d}</option>`).join('')}</select>
+   <button onclick="openBoothIdx(${i},'bd${i}')">Open lead view</button></div>
+   <div class="row"><button class="warn" onclick="supCheckFormWhole(${i})">🦺 Rigging supervisor check</button>
+   <button onclick="pmCheckFormWhole(${i})">📋 PM check</button></div>
+   <div id="supcheck-whole-${i}"></div><div id="pmcheck-whole-${i}"></div>
+  </div>`).join('')||'<p class="muted">No booths match that search.</p>');
+ }else{
+  let list=boothsOn(cur.date).filter(match)
+   .sort((a,b)=>a.booth.localeCompare(b.booth));
+  _boothList=list;
+  const _allToday=boothsOn(cur.date),_checkedToday=_allToday.filter(h=>supChecksFor(h.booth,cur.date).length).length;
+  el.innerHTML=`<p class="muted">${list.length} booth${list.length===1?'':'s'} working on ${cur.date}${q?' matching “'+esc(cur.boothQuery)+'”':''}. Tap a booth to open its lead view for this day.</p>
+  <p>🦺 Rigging supervisor checks today: <b>${_checkedToday} of ${_allToday.length} booths checked</b> · <b>${_allToday.length-_checkedToday} not checked</b><br>
+  📋 PM checks today: <b>${_allToday.filter(h=>pmChecksFor(h.booth,cur.date).length).length} of ${_allToday.length} booths checked</b> · <b>${_allToday.filter(h=>!pmChecksFor(h.booth,cur.date).length).length} not checked</b>
+  <span class="muted">(management only — not on work tickets)</span></p>`+
+  (list.map((h,i)=>{const rs=rows.map((r,j)=>({...r,_name:nameOf(r,j)}))
+     .filter(r=>r.date===cur.date&&r.booth===h.booth);
+    const filled=rs.filter(r=>r._name).length,unfilled=rs.length-filled;
+    const leads=[...new Set(rs.filter(r=>/lead/i.test(r.position)&&r._name).map(r=>r._name))];
+    const st=dailyBoothStatus(h.booth);
+    const supOpen=openSupRequests(h.booth,cur.date);
+    return `<div class="card" style="margin:8px 0${supOpen.length?';border:2px solid #f59e0b':''}">
+   <div class="big" style="font-size:21px;cursor:pointer" onclick="openBoothIdx(${i})">${esc(h.booth)}${h.early?' <span class="pill" style="background:#d97706;color:#fff">ADDED DAY</span>':''}</div>
+   <p>Booth # <b>${esc(h.booth_no)}</b> · Column <b>${esc(h.hall||'—')}</b> · Order ${esc(h.order||'—')}<br>
+   Lead: <b>${leads.length?esc(leads.join(', ')):'—'}</b><br>
+   Positions: <b>${filled} of ${rs.length} filled</b>${unfilled?' · <span class="red"><b>'+unfilled+' unfilled</b></span>':' · <span class="green">all filled</span>'}<br>
+   Gear: <b>${gearStatus(cur.date,h.booth)}</b><br>
+   Tickets: <b>${esc(ticketSummary(h.booth,cur.date).text)}</b><br>
+   ${supOpen.length?`<span class="amber"><b>🦺 ${supOpen.length} open rigging supervisor request${supOpen.length>1?'s':''}</b></span> — ${supOpen.map(x=>esc(x.reason)+' ('+esc(x.urgency)+', '+supStatusLabel(x)+')').join('; ')}<br>`:''}
+   🦺 Rigging supervisor check: ${supChecksFor(h.booth,cur.date).length?'<span class="green"><b>'+esc(supCheckLabel(h.booth,cur.date))+'</b></span>':'<span class="amber"><b>⚠️ Not checked</b></span>'}<br>
+   📋 PM check: ${pmChecksFor(h.booth,cur.date).length?'<span class="green"><b>'+esc(pmCheckLabel(h.booth,cur.date))+'</b></span>':'<span class="amber"><b>⚠️ Not checked</b></span>'}<br>
+   ${(()=>{const a=supChecksFor(h.booth,cur.date),b=pmChecksFor(h.booth,cur.date);let o='';
+     if(a.length&&a[a.length-1].note)o+='<span class="muted">🦺 Supervisor note: '+esc(a[a.length-1].note)+'</span><br>';
+     if(b.length&&b[b.length-1].note)o+='<span class="muted">📋 PM note: '+esc(b[b.length-1].note)+'</span><br>';return o})()}
+   Status: <span class="${st.cls}"><b>${st.label}</b></span></p>
+   <div class="row"><button class="warn" onclick="supCheckFormDaily(${i})">🦺 Rigging supervisor check</button>
+   <button onclick="pmCheckFormDaily(${i})">📋 PM check</button></div>
+   <div id="supcheck-daily-${i}"></div><div id="pmcheck-daily-${i}"></div>
+   <button onclick="openBoothIdx(${i})">Open lead view — ${cur.date}</button>
+  </div>`}).join('')||'<p class="muted">No booths match that search on this day.</p>');
+ }
+}
+
+/* ===== ADD BOOTH DAY — early start or extra day, management only (Richard) ===== */
+function fmtDateInput(v){if(!v)return'';const[a,b,c]=v.split('-');return Number(b)+'/'+Number(c)+'/'+a}
+function fmtTimeInput(v){if(!v)return'';let[h,m]=v.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap}
+function firstScheduled(b){
+ const ds=[...new Set(rows.filter(r=>r.booth===b&&!r.early).map(r=>r.date))].sort((x,y)=>new Date(x)-new Date(y));
+ return ds[0]||null;
+}
+function earlyBoothOptions(){
+ const q=cur.earlyQuery.trim().toLowerCase();
+ return wholeShowBooths().filter(b=>!q||b.booth.toLowerCase().includes(q)||String(b.booth_no).toLowerCase().includes(q))
+  .sort((a,b)=>a.booth.localeCompare(b.booth));
+}
+function earlyView(){
+ if(!cur.mgmt){cur.view='home';return render()}
+ const opts=earlyBoothOptions();
+ const roster=[...new Set(rows.map(r=>r.name).filter(Boolean))].sort();
+ const d=cur.earlyDraft;
+ let draftHtml='';
+ if(d){
+  const t=boothTemplate(d.booth),first=firstScheduled(d.booth);
+  const dup=boothRows(d.date,d.booth).length;
+  draftHtml=`<div class="card" style="border:2px solid #d97706">
+  <div class="big" style="font-size:22px">➕ ${esc(d.booth)} <span class="pill" style="background:#d97706;color:#fff">ADDED DAY</span></div>
+  <p>Booth # <b>${esc(t.booth_no||'')}</b> · Column <b>${esc(t.hall||'—')}</b> · Order ${esc(t.order||'—')}<br>
+  Added date: <b>${esc(d.date)}</b> · First scheduled day: <b>${esc(first||'—')}</b><br>
+  <span class="muted">Crew mix mirrored from its first scheduled day. Adjust positions/counts, assign names or leave unfilled. Call window is lead-view only — crew see no times.</span></p>
+  ${dup?`<p class="red"><b>⚠️ ${esc(d.booth)} already has ${dup} row${dup>1?'s':''} on ${esc(d.date)} — saving is blocked so it doesn't duplicate. Pick a different date.</b></p>`:''}
+  <div class="row"><div><label>Call in (lead view only)</label><input type="time" id="early-in" value="${esc(d.callIn24||'12:00')}"></div>
+  <div><label>Call out (lead view only)</label><input type="time" id="early-out" value="${esc(d.callOut24||'20:00')}"></div></div>
+  <h3>Positions (${d.positions.length})</h3>
+  <datalist id="roster">${roster.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  ${d.positions.map((pos,i)=>`<div class="row" style="margin:6px 0">
+    <input class="ep-pos" value="${esc(pos.position)}" placeholder="Position">
+    <input class="ep-name" list="roster" value="${esc(pos.name||'')}" placeholder="Name (or leave unfilled)">
+    <button class="bad" style="flex:0 0 auto" onclick="earlyRemovePos(${i})">✕</button></div>`).join('')}
+  <div class="row"><select id="early-addpos">${['LAS - Lead Rigger','LAS - High Rigger','LAS - Ground Rigger','Steward','Head Carpenter','Asst Carpenter','Scenic Carpenter','Head Electrician','Asst Electrician','Head Audio','Asst Audio','Video Wall Setup Technician'].map(p=>`<option>${p}</option>`).join('')}</select>
+  <button class="alt" onclick="earlyAddPos()">➕ Add position</button></div>
+  <button class="good" style="width:100%;font-size:19px" ${dup?'disabled':''} onclick="earlySave()">✅ Save added booth day — ${esc(d.date)}</button>
+  <button class="alt" style="width:100%" onclick="cur.earlyDraft=null;render()">Cancel</button>
+  <p class="muted">On save it appears on the Daily list for ${esc(d.date)} marked ADDED DAY, on crew cards, and lead view / ticket / cage work for that booth-day. Workbook feed: new PM Workbook rows for this booth + added date marked ADDED DAY in Notes with Proposed Names filled, original scheduled days untouched (backend pipe pending wiring, same as other writes).</p>
+  </div>`;
+ }
+ $('#app').innerHTML=`<button class="alt" onclick="cur.view='mgmt';render()">← Back to management</button>
+ <div class="card"><div class="big">➕ Add booth day</div>
+ <p class="muted"><b>Early start or extra day.</b> Manually add a booth day before its scheduled start or add another day when one scheduled day is not enough. Pick the booth, pick the date, and the site mirrors its scheduled crew mix for you to adjust.</p>
+ <label>Search booth name or number</label>
+ <input id="earlyq" autocomplete="off" placeholder="e.g. Govee or 52311" value="${esc(cur.earlyQuery)}"
+  oninput="cur.earlyQuery=this.value;const sel=document.querySelector('#earlybooth');const keep=sel.value;
+   sel.innerHTML=earlyBoothOptions().map(b=>'<option value=&quot;'+b.booth.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/&quot;/g,'&amp;quot;')+'&quot;>'+b.booth.replace(/&/g,'&amp;').replace(/</g,'&lt;')+' '+b.booth_no+' · Column '+(b.hall||'—')+' · starts '+b.first+'</option>').join('');
+   if([...sel.options].some(o=>o.value===keep))sel.value=keep;">
+ <label>Booth (whole show)</label>
+ <select id="earlybooth">${opts.map(b=>`<option value="${esc(b.booth)}">${esc(b.booth)} ${esc(b.booth_no)} · Column ${esc(b.hall||'—')} · starts ${esc(firstScheduled(b.booth)||b.first)}</option>`).join('')}</select>
+ <label>Added date</label><input type="date" id="earlydate">
+ <button class="warn" style="width:100%" onclick="earlyLoad()">Load crew mix for this booth →</button>
+ </div>
+ ${draftHtml}
+ <div class="card"><h3>Booth days added</h3>
+ ${(S.earlyBooths||[]).map(e=>`<p><span class="pill" style="background:#d97706;color:#fff">ADDED DAY</span> <b>${esc(e.booth)}</b> — ${esc(e.date)} · ${e.positions.length} positions · ${e.positions.filter(p=>p.name).length} named
+  <button class="alt" onclick="cur.date='${esc(e.date)}';openBooth('${esc(e.booth)}')">Open lead view</button>
+  <button class="bad" onclick="earlyDelete('${e.id}')">Delete</button></p>`).join('')||'<p class="muted">None yet.</p>'}
+ </div>`;
+}
+function earlyLoad(){
+ const booth=$('#earlybooth')?.value, dv=$('#earlydate')?.value;
+ if(!booth)return alert('Pick a booth first.');
+ if(!dv)return alert('Pick the added date first.');
+ const date=fmtDateInput(dv), first=firstScheduled(booth);
+ const mix=rows.filter(r=>r.booth===booth&&!r.early&&r.date===first);
+ if(!mix.length)return alert('No scheduled crew mix found for '+booth+'.');
+ cur.earlyDraft={booth,date,callIn24:'12:00',callOut24:'20:00',
+  positions:mix.map(r=>({position:r.position,name:''}))};
+ render();
+}
+function earlySyncDraft(){
+ const d=cur.earlyDraft;if(!d)return;
+ const poss=[...document.querySelectorAll('.ep-pos')],names=[...document.querySelectorAll('.ep-name')];
+ if(poss.length)d.positions=poss.map((el,i)=>({position:el.value.trim(),name:(names[i]?.value||'').trim()}));
+ d.callIn24=$('#early-in')?.value||d.callIn24;
+ d.callOut24=$('#early-out')?.value||d.callOut24;
+}
+function earlyAddPos(){earlySyncDraft();cur.earlyDraft.positions.push({position:$('#early-addpos').value,name:''});render()}
+function earlyRemovePos(i){earlySyncDraft();cur.earlyDraft.positions.splice(i,1);render()}
+function earlySave(){
+ earlySyncDraft();
+ const d=cur.earlyDraft;if(!d)return;
+ d.positions=d.positions.filter(p=>p.position);
+ if(!d.positions.length)return alert('Add at least one position first.');
+ if(boothRows(d.date,d.booth).length)return alert(d.booth+' already has rows on '+d.date+' — not saving a duplicate.');
+ const named=d.positions.filter(p=>p.name).map(p=>p.name.toLowerCase());
+ if(new Set(named).size!==named.length&&!confirm('Same name is in more than one position. Save anyway?'))return;
+ const e={id:'eb'+Date.now(),booth:d.booth,date:d.date,
+  callIn:fmtTimeInput(d.callIn24),callOut:fmtTimeInput(d.callOut24),
+  positions:d.positions,created:Date.now(),by:'management',
+  workbookFeed:{action:'append-new-pm-workbook-rows',notesMark:'ADDED DAY',proposedNames:true,originalScheduledDaysUntouched:true}};
+ S.earlyBooths.push(e);materializeEarly(e);rebuildDates();
+ notify('added-day',`➕ Booth day added: ${e.booth} on ${e.date} (${e.positions.length} positions, ${e.positions.filter(p=>p.name).length} named)`);
+ save();cur.earlyDraft=null;cur.date=e.date;cur.boothTab='daily';cur.view='booths';
+ alert(`Booth day saved ✅ ${e.booth} now shows on ${e.date} marked ADDED DAY — Daily list, crew cards, lead view, ticket and cage all work for that day.`);
+ render();
+}
+function earlyDelete(id){
+ const e=(S.earlyBooths||[]).find(x=>x.id===id);if(!e)return;
+ if(!confirm('Delete the added booth day for '+e.booth+' on '+e.date+'? Crew cards for that day will lose this booth.'))return;
+ const removedIdx=rows.map((r,i)=>r.earlyId===id?i:-1).filter(i=>i>=0);
+ for(let i=rows.length-1;i>=0;i--)if(rows[i].earlyId===id)rows.splice(i,1);
+ /* remap index-keyed assignments so later rows keep their names */
+ const remap={};
+ Object.entries(S.assign).forEach(([k,v])=>{
+  const j=k.lastIndexOf('|'),idx=Number(k.slice(j+1));
+  if(Number.isNaN(idx))return;
+  const shift=removedIdx.filter(r=>r<idx).length;
+  if(shift)remap[k.slice(0,j+1)+(idx-shift)]=v; else remap[k]=v;
+ });
+ S.assign=remap;
+ S.earlyBooths=S.earlyBooths.filter(x=>x.id!==id);
+ rebuildDates();if(!dates.includes(cur.date))cur.date=dates[0];
+ save();alert('Added booth day deleted.');render();
+}
+
+
+/* ===== Management-only push (Richard approved 2026-12-24) =====
+   UI lives ONLY in mgmtView (behind PIN). Crew/leads are never asked.
+   Needs backend VAPID keys + send service to actually deliver (see README). */
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function vapidKeyReady(){return CONFIG.push&&CONFIG.push.vapidPublicKey&&!/REPLACE/.test(CONFIG.push.vapidPublicKey)}
+function urlB64ToUint8(s){const pad='='.repeat((4-s.length%4)%4);const b=(s+pad).replace(/-/g,'+').replace(/_/g,'/');
+ const raw=atob(b);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
+async function pushStatus(){
+ if(!pushSupported())return{on:false,msg:isIOS()&&!isStandalone()?'On iPhone, add this site to your Home Screen first (Share → Add to Home Screen), open it from there, then turn alerts on.':'Push is not supported in this browser.'};
+ if(Notification.permission==='denied')return{on:false,msg:'Alerts are blocked in phone settings. Allow notifications for Crew Portal, then try again.'};
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  if(sub&&Notification.permission==='granted')return{on:true,msg:'✅ Message alerts are ON for this phone.'};
+ }catch(e){}
+ if(S.pushOn&&Notification.permission==='granted')return{on:true,msg:'✅ Message alerts are ON for this phone.'};
+ return{on:false,msg:'Message alerts are OFF for this phone.'};
+}
+async function pushTurnOn(){
+ if(isIOS()&&!isStandalone())return alert('iPhone step first:\n\n1. Tap the Share button\n2. Tap "Add to Home Screen"\n3. Open Crew Portal from your Home Screen\n4. Come back here (Management) and tap Turn on again.\n\nApple only allows push from the Home Screen app.');
+ if(!pushSupported())return alert('Push is not supported in this browser.');
+ const perm=await Notification.requestPermission();
+ if(perm!=='granted')return alert('Notifications were not allowed. You can allow them in phone settings, then try again.');
+ try{
+  const reg=await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  if(vapidKeyReady()){
+   let sub=await reg.pushManager.getSubscription();
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(CONFIG.push.vapidPublicKey)});
+   S.pushSub=sub.toJSON();
+   if(CONFIG.push.subscribeEndpoint){await fetch(CONFIG.push.subscribeEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'management',subscription:S.pushSub,events:CONFIG.push.events})})}
+  }
+  S.pushOn=true;save();
+  alert(vapidKeyReady()?'✅ Message alerts are ON for this phone.':'✅ Alerts allowed on this phone.\n\nOne backend step remains before pushes actually arrive: VAPID keys + send service (free, see README). Your permission is saved and this phone will subscribe automatically once keys are in.');
+ }catch(e){alert('Could not turn on alerts: '+e.message)}
+ render();
+}
+async function pushTurnOff(){
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  if(sub)await sub.unsubscribe();}catch(e){}
+ S.pushSub=null;S.pushOn=false;save();alert('Message alerts are OFF for this phone.');render();
+}
+function pushCard(){
+ const iosNote=isIOS()&&!isStandalone()?'<p class="amber"><b>iPhone first:</b> tap Share → <b>Add to Home Screen</b>, open Crew Portal from your Home Screen, then turn alerts on here. Apple only allows push from the Home Screen app.</p>':'';
+ const keyNote=vapidKeyReady()?'':'<p class="muted">Backend VAPID keys still to be wired (free) — permission can be granted now, pushes start once keys + send service are in. See README.</p>';
+ return `<h3>📲 Message alerts on this phone (management only)</h3>
+ <p id="push-status" class="muted">Checking alert status…</p>${iosNote}${keyNote}
+ <p class="muted">Alerts: new crew/lead message, assignment &amp; whole-crew requests, booth finished, ticket awaiting PM signature, over-time, and 🦺 rigging supervisor requests (booth they need to go to). Rigging supervisors turn alerts on here behind the PIN. Crew and leads never get push.</p>
+ <button class="good" onclick="pushTurnOn()">📲 Turn on message alerts on this phone</button>
+ <button class="alt" onclick="pushTurnOff()">Turn off</button>`;
+}
+function refreshPushStatus(){const el=document.querySelector('#push-status');if(!el)return;
+ pushStatus().then(s=>{el.textContent=s.msg;el.className=s.on?'green':'muted'})}
+
+/* ===== RIGGING SUPERVISOR REQUESTS (Richard 2026-12-24) =====
+   Lead/crew tap "Request rigging supervisor" -> management inbox + dedicated
+   Rigging Supervisor queue. Supervisors on the management list who turned on
+   alerts behind the PIN get push event 'rigging-supervisor-request' (backend
+   send wiring same as other push events) naming the booth to go to.
+   Claim = "I'm on my way" (name stamps), then Arrived, then Done.
+   Crew/lead card shows requested -> supervisor on way -> done. No phones. */
+function supRequestsFor(booth,date){return (S.supRequests||[]).filter(r=>r.date===date&&(!booth||r.booth===booth))}
+function openSupRequests(booth,date){return supRequestsFor(booth,date).filter(r=>r.status!=='done')}
+function supStatusLabel(r){return r.status==='done'?'done ✅':r.status==='arrived'?'supervisor arrived 🦺':r.status==='onway'?('supervisor on way 🚶 '+(r.claimedBy||'')):'requested — waiting for supervisor ⏳'}
+function supStatusBlock(booth){
+ const list=supRequestsFor(booth,cur.date);
+ if(!list.length)return'';
+ return `<h3>🦺 Rigging supervisor</h3>`+list.map(r=>
+  `<p>${r.status==='done'?'<span class="green">':r.status==='requested'?'<span class="amber">':'<span class="green">'}<b>${esc(supStatusLabel(r))}</b></span>
+   — ${esc(r.reason)}${r.urgency==='Urgent'?' · <span class="red"><b>URGENT</b></span>':''} · asked by ${esc(r.requester)}${r.note?'<br>Note: '+esc(r.note):''}</p>`).join('');
+}
+function boothLeadName(b){const r=rows.map((x,i)=>({...x,_name:nameOf(x,i)}))
+ .find(x=>x.date===cur.date&&x.booth===b&&/lead/i.test(x.position)&&x._name);return r?r._name:''}
+function renderSupForm(elId,ctx){
+ window._supCtx=ctx;
+ const el=document.getElementById(elId);if(!el)return;
+ el.innerHTML=`<h3>🦺 Request rigging supervisor</h3>
+ <p>A rigging supervisor will be notified to come to this booth.</p>
+ <label>Booth</label><input value="${esc(ctx.booth)} ${esc(ctx.booth_no||'')} · Column ${esc(ctx.hall||'—')}" readonly>
+ <label>Lead</label><input value="${esc(ctx.lead||'—')}" readonly>
+ <label>Requested by</label><input value="${esc(cur.name)}" readonly>
+ <label>Reason</label><select id="sup-reason">${['Rigging question','Safety check','Gear issue','Client change','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
+ <label>Urgency</label><select id="sup-urgency"><option>Normal</option><option>Urgent</option></select>
+ <label>Note (optional)</label><textarea id="sup-note" rows="2" placeholder="What do you need the supervisor for?"></textarea>
+ <button class="warn" style="width:100%;font-size:18px" onclick="sendSupReq()">🦺 Send — notify rigging supervisors</button>`;
+}
+function supFormCrew(idx){const r=curRows[idx];if(!r)return;
+ renderSupForm('sup-'+idx,{booth:r.booth,booth_no:r.booth_no||'',hall:r.hall||'',
+  lead:boothLeadName(r.booth),position:r.position.replace(/^LAS - /,'')})}
+function supFormLead(){const b=cur.booth;const head=boothRows(cur.date,b)[0]||{};
+ renderSupForm('sup-lead',{booth:b,booth_no:head.booth_no||'',hall:head.hall||'',
+  lead:boothLeadName(b)||cur.name,position:'Lead'})}
+function sendSupReq(){const ctx=window._supCtx;if(!ctx)return;
+ const req={id:'sup'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth:ctx.booth,booth_no:ctx.booth_no||'',hall:ctx.hall||'',date:cur.date,
+  requester:cur.name,position:ctx.position||'',lead:ctx.lead||'',
+  reason:$('#sup-reason').value,urgency:$('#sup-urgency').value,
+  note:$('#sup-note').value.trim(),status:'requested',claimedBy:'',t:Date.now()};
+ S.supRequests=S.supRequests||[];S.supRequests.unshift(req);
+ notify('rigging-supervisor',`🦺 RIGGING SUPERVISOR needed at ${req.booth} ${req.booth_no} · Column ${req.hall||'—'} (${req.date}) — ${req.reason}${req.urgency==='Urgent'?' · URGENT':''} · asked by ${req.requester}${req.lead?' · lead '+req.lead:''}${req.note?' — '+req.note:''}`);
+ save();alert(`Sent ✅ Rigging supervisors are notified to go to ${req.booth} ${req.booth_no} · Column ${req.hall||'—'}. Watch your card for "supervisor on way".`);render()}
+function supMsgToRequester(r,text){
+ S.msgs.unshift({id:'m'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth:r.booth,booth_no:r.booth_no||'',date:r.date,from:'Management',position:'',
+  to:'crew',toName:r.requester,text,t:Date.now()});
+}
+function supFind(id){return (S.supRequests||[]).find(r=>r.id===id)}
+function supClaim(id){const r=supFind(id);if(!r||r.status==='done')return;
+ const name=(document.getElementById('supclaim-'+id)?.value||'').trim();
+ if(!name)return alert('Put the supervisor name in first (pick from the list or type it).');
+ r.status='onway';r.claimedBy=name;r.claimedAt=Date.now();
+ if(!(S.riggingSupervisors||[]).some(n=>n.toLowerCase()===name.toLowerCase())){
+  S.riggingSupervisors=S.riggingSupervisors||[];S.riggingSupervisors.push(name)}
+ supMsgToRequester(r,`🦺 Rigging supervisor ${name} is on the way to ${r.booth} ${r.booth_no||''} · Column ${r.hall||'—'}.`);
+ notify('rigging-supervisor',`🚶 ${name} is on the way to ${r.booth} ${r.booth_no} · Column ${r.hall||'—'} (rigging supervisor request, ${r.date})`);
+ save();render()}
+function supArrived(id){const r=supFind(id);if(!r||r.status==='done')return;
+ r.status='arrived';r.arrivedAt=Date.now();
+ supMsgToRequester(r,`🦺 Rigging supervisor ${r.claimedBy||''} has arrived at ${r.booth}.`);
+ notify('rigging-supervisor',`🦺 Supervisor ${r.claimedBy||''} arrived at ${r.booth} ${r.booth_no} (${r.date})`);
+ save();render()}
+function supDone(id){const r=supFind(id);if(!r||r.status==='done')return;
+ if(r.status==='requested'){const name=(document.getElementById('supclaim-'+id)?.value||'').trim();
+  if(name)r.claimedBy=name}
+ r.status='done';r.doneAt=Date.now();r.doneBy=r.claimedBy||'Management';
+ supMsgToRequester(r,`✅ Rigging supervisor request at ${r.booth} is done${r.doneBy?' — '+r.doneBy:''}.`);
+ notify('rigging-supervisor',`✅ Rigging supervisor request done at ${r.booth} ${r.booth_no} by ${r.doneBy} (${r.date})`);
+ save();render()}
+function supAddSupervisor(){const name=($('#sup-new-name')?.value||'').trim();
+ if(!name)return alert('Type the supervisor name first.');
+ S.riggingSupervisors=S.riggingSupervisors||[];
+ if(S.riggingSupervisors.some(n=>n.toLowerCase()===name.toLowerCase()))return alert(name+' is already on the list.');
+ S.riggingSupervisors.push(name);save();render()}
+function supRemoveSupervisor(i){(S.riggingSupervisors||[]).splice(i,1);save();render()}
+function supQueueBlock(){
+ const list=supRequestsFor(null,cur.date).slice().sort((a,b)=>
+  (a.status==='done')-(b.status==='done')
+  ||(b.urgency==='Urgent')-(a.urgency==='Urgent')
+  ||b.t-a.t);
+ const open=list.filter(r=>r.status!=='done').length;
+ const sups=S.riggingSupervisors||[];
+ return `<h3>🦺 Rigging Supervisor queue (${open} open)</h3>
+ <p class="muted">Booths asking for a rigging supervisor, urgent first. Claim it so the booth knows you're on your way. Supervisors: turn on alerts above (behind PIN) to get pushed the booth you need to go to.</p>
+ ${list.map(r=>`<div class="card" style="margin:8px 0${r.status!=='done'&&r.urgency==='Urgent'?';border:2px solid #dc2626':r.status!=='done'?';border:2px solid #f59e0b':''}">
+  <p><span class="big" style="font-size:21px">🦺 ${esc(r.booth)}</span> <b>${esc(r.booth_no||'')}</b> · Column <b>${esc(r.hall||'—')}</b> · ${esc(r.date)}<br>
+  <b>${esc(r.reason)}</b>${r.urgency==='Urgent'?' · <span class="red"><b>URGENT</b></span>':' · Normal'} · asked by <b>${esc(r.requester)}</b>${r.position?' ('+esc(r.position)+')':''}${r.lead?' · Lead: '+esc(r.lead):''}
+  ${r.note?'<br>Note: '+esc(r.note):''}<br>
+  Status: <b>${esc(supStatusLabel(r))}</b> <span class="muted">${new Date(r.t).toLocaleTimeString()}</span></p>
+  ${r.status!=='done'?`<label>Supervisor name</label>
+  <input id="supclaim-${r.id}" list="sup-list" placeholder="Your name" value="${esc(r.claimedBy||'')}">
+  <div class="row">
+   ${r.status==='requested'?`<button class="good" onclick="supClaim('${r.id}')">🚶 I'm on my way</button>`:''}
+   ${r.status==='onway'?`<button class="warn" onclick="supArrived('${r.id}')">🦺 Arrived</button>`:''}
+   <button class="alt" onclick="supDone('${r.id}')">✅ Done</button>
+  </div>`:''}
+ </div>`).join('')||'<p class="muted">No rigging supervisor requests today.</p>'}
+ <datalist id="sup-list">${sups.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <h3>Rigging supervisors list</h3>
+ ${sups.length?sups.map((n,i)=>`<p><span class="pill">🦺 ${esc(n)}</span> <button class="bad" onclick="supRemoveSupervisor(${i})">Remove</button></p>`).join('')
+  :'<p class="muted">No supervisors on the list yet. Add them here; each one turns on alerts on their phone (behind PIN, above) to get pushed requests.</p>'}
+ <div class="row"><input id="sup-new-name" placeholder="Supervisor full name">
+ <button onclick="supAddSupervisor()">➕ Add supervisor</button></div>`;
+}
+
+
+/* ===== RIGGING SUPERVISOR CHECKS — MANAGEMENT SIDE ONLY (Richard 2026-12-24) =====
+   Each booth/day gets a supervisor check button in management (Daily list,
+   Whole Show list, management booth view, management home log). Supervisor
+   enters/selects their name, optional note, confirms complete w/ timestamp.
+   Multiple checks per booth/day allowed (initial/final/other), each logged.
+   NOT on crew card, NOT in lead view unless in management, NOT on work
+   ticket form/PDF — separate booth log. No phones. */
+function supChecksFor(booth,date){return (S.supChecks||[]).filter(c=>(!booth||c.booth===booth)&&(!date||c.date===date))
+ .slice().sort((a,b)=>a.t-b.t)}
+function supCheckLabel(booth,date){const list=supChecksFor(booth,date);
+ if(!list.length)return'Not checked';
+ const last=list[list.length-1];
+ return'Checked by '+last.name+' '+new Date(last.t).toLocaleTimeString()+(list.length>1?' · '+list.length+' checks':'')}
+function supCheckSummary(booth){const list=supChecksFor(booth,null);
+ if(!list.length)return'Not checked yet';
+ const last=list[list.length-1];
+ return list.length+' check'+(list.length>1?'s':'')+' · last by '+last.name+' '+last.date+' '+new Date(last.t).toLocaleTimeString()}
+function supCheckForm(elId,booth,date){
+ window._supCheckCtx={booth,date,elId};
+ const head=boothRows(date,booth)[0]||boothTemplate(booth)||{};
+ const open=openSupRequests(booth,date);
+ const sups=S.riggingSupervisors||[];
+ const el=document.getElementById(elId);if(!el)return;
+ el.innerHTML=`<div class="card" style="margin:8px 0;border:2px solid #d97706">
+ <h3>🦺 Rigging supervisor check — ${esc(booth)}</h3>
+ <p class="muted">Booth # ${esc(head.booth_no||'—')} · Column ${esc(head.hall||'—')} · ${esc(date)}<br>
+ Management side only. This check is <b>not</b> on the work ticket.</p>
+ <p>Current status: <b>${esc(supCheckLabel(booth,date))}</b></p>
+ <label>Check type</label><select id="supcheck-kind">
+  <option>Initial check</option><option>Final check</option><option>Other check</option></select>
+ <label>Rigging supervisor name</label>
+ <input id="supcheck-name" list="supcheck-list" placeholder="Pick from list or type your name" autocomplete="off">
+ <datalist id="supcheck-list">${sups.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <label>📝 Write notes</label><textarea id="supcheck-note" rows="4" placeholder="Write your notes here — what you checked, anything management should know…"></textarea>
+ ${open.length?`<label class="chk"><input type="checkbox" id="supcheck-close" checked> Close the open rigging supervisor request for this booth (${open.length} open)</label>`:''}
+ <button class="good" style="width:100%;font-size:18px" onclick="supCheckSave()">✅ Confirm check complete</button>
+ <button class="alt" style="width:100%" onclick="document.getElementById('${elId}').innerHTML=''">Cancel</button>
+ ${supCheckLogHtml(booth,date)}
+ </div>`;
+ const inp=document.getElementById('supcheck-name');if(inp)inp.focus();
+}
+function supCheckFormDaily(i){const b=_boothList[i];if(b)supCheckForm('supcheck-daily-'+i,b.booth,cur.date)}
+function supCheckFormWhole(i){const b=_boothList[i];if(!b)return;
+ const sel=document.getElementById('bd'+i);supCheckForm('supcheck-whole-'+i,b.booth,sel?sel.value:cur.date)}
+function supCheckSave(){const ctx=window._supCheckCtx;if(!ctx)return;
+ const name=(document.getElementById('supcheck-name')?.value||'').trim();
+ if(!name)return alert('Put the rigging supervisor name in first (pick from the list or type it).');
+ const head=boothRows(ctx.date,ctx.booth)[0]||boothTemplate(ctx.booth)||{};
+ const chk={id:'chk'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth:ctx.booth,booth_no:head.booth_no||'',hall:head.hall||'',date:ctx.date,
+  name,kind:document.getElementById('supcheck-kind')?.value||'Initial check',
+  note:(document.getElementById('supcheck-note')?.value||'').trim(),t:Date.now()};
+ S.supChecks=S.supChecks||[];S.supChecks.push(chk);
+ if(!(S.riggingSupervisors||[]).some(n=>n.toLowerCase()===name.toLowerCase())){
+  S.riggingSupervisors=S.riggingSupervisors||[];S.riggingSupervisors.push(name)}
+ let closed=0;
+ if(document.getElementById('supcheck-close')?.checked){
+  openSupRequests(ctx.booth,ctx.date).forEach(r=>{r.status='done';r.doneAt=Date.now();r.doneBy=name;closed++;
+   supMsgToRequester(r,`✅ Rigging supervisor ${name} checked ${r.booth} — request done.`)});}
+ notify('rigging-supervisor-check',`🦺 Rigging supervisor check: ${chk.booth} ${chk.booth_no} · Column ${chk.hall||'—'} (${chk.date}) — ${chk.kind} by ${name}${chk.note?' — '+chk.note:''}`);
+ save();alert(`Check logged ✅ ${chk.booth} — ${chk.kind} by ${name}${closed?' · open supervisor request closed':''}. Not on the work ticket.`);
+ render()}
+function supCheckLogHtml(booth,date){const list=supChecksFor(booth,date);
+ if(!list.length)return'<p class="muted">No supervisor checks logged for this booth/day yet.</p>';
+ return '<h3>Check log</h3>'+list.map(c=>`<p>✅ <b>${esc(c.kind||'Check')}</b> by <b>${esc(c.name)}</b>
+  <span class="muted">${esc(c.date)} ${new Date(c.t).toLocaleTimeString()}</span>
+  ${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):'<br><span class="muted">No notes written.</span>'}
+  ${(c.noteHistory||[]).map(h=>'<br><span class="muted">✏️ Note edited '+new Date(h.t).toLocaleString()+': “'+esc(h.old||'(blank)')+'” → “'+esc(h.new||'(blank)')+'”</span>').join('')}
+  <br><button class="alt" onclick="supCheckEditNote('${c.id}')">✏️ Edit notes</button></p>`).join('')}
+function supCheckBoothBlock(booth,date){
+ return `<div class="card" style="margin:8px 0;border:2px solid #d97706">
+ <h3>🦺 Rigging supervisor check <span class="pill">management only</span></h3>
+ <p>Status: <b>${esc(supCheckLabel(booth,date))}</b><br>
+ <span class="muted">Separate booth log — not on the work ticket.</span></p>
+ <button class="warn" style="width:100%;font-size:18px" onclick="supCheckForm('supcheck-booth','${esc(booth).replace(/'/g,"\\'")}','${esc(date)}')">🦺 Rigging supervisor check</button>
+ <div id="supcheck-booth"></div>
+ ${supCheckLogHtml(booth,date)}
+ </div>`}
+function supCheckMgmtBlock(){
+ const booths=boothsOn(cur.date);
+ const checked=booths.filter(h=>supChecksFor(h.booth,cur.date).length);
+ const unchecked=booths.filter(h=>!supChecksFor(h.booth,cur.date).length);
+ const log=supChecksFor(null,cur.date);
+ return `<h3>🦺 Rigging supervisor checks — ${esc(cur.date)} <span class="pill">management only</span></h3>
+ <p><b>${checked.length} of ${booths.length} booths checked</b> · <b>${unchecked.length} not checked</b>
+ <span class="muted">Separate booth log — not on work tickets. Use Daily Booths for the check button on each booth.</span></p>
+ ${unchecked.length?`<p class="amber"><b>Not checked yet:</b> ${unchecked.map(h=>esc(h.booth)).join(', ')}</p>`:'<p class="green"><b>All booths checked today ✅</b></p>'}
+ ${log.length?log.map(c=>`<p>✅ <b>${esc(c.booth)}</b> ${esc(c.booth_no||'')} · Column ${esc(c.hall||'—')} — ${esc(c.kind||'Check')} by <b>${esc(c.name)}</b>
+  <span class="muted">${new Date(c.t).toLocaleTimeString()}</span>${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):''}</p>`).join('')
+  :'<p class="muted">No supervisor checks logged today yet.</p>'}
+ <div class="row"><button class="alt" onclick="supCheckCopyLog()">📋 Copy today's check log</button>
+ <button class="alt" onclick="supCheckExportCsv()">⬇️ Export all checks (CSV)</button></div>`}
+function supCheckLogText(date){const list=supChecksFor(null,date||cur.date);
+ return 'Rigging supervisor checks — '+(date||cur.date)+'\n'+(list.length?list.map(c=>
+  `${c.booth} ${c.booth_no||''} · Column ${c.hall||'—'} · ${c.kind||'Check'} by ${c.name} · ${new Date(c.t).toLocaleTimeString()}${c.note?' · '+c.note:''}`).join('\n')
+  :'No checks logged.')}
+function supCheckCopyLog(){const t=supCheckLogText(cur.date);
+ if(navigator.clipboard)navigator.clipboard.writeText(t);
+ alert('Copied — paste anywhere.\n\n'+t)}
+function supCheckExportCsv(){const list=supChecksFor(null,null);
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=['Date,Booth,Booth Number,Column,Check Type,Supervisor,Time,Note',
+  ...list.map(c=>[c.date,c.booth,c.booth_no,c.hall,c.kind||'Check',c.name,new Date(c.t).toLocaleString(),c.note].map(q).join(','))].join('\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='rigging-supervisor-checks.csv';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+
+/* ===== PM CHECKS — MANAGEMENT SIDE ONLY (Richard 2026-12-24) =====
+   Same pattern as rigging supervisor checks: PM check button/status/log in
+   management only (Daily, Whole Show, management booth view, management
+   home). PM enters/selects name, optional note, timestamp, multiple per
+   booth/day. Separate log, NOT on work ticket, crew/lead don't see it. */
+function pmChecksFor(booth,date){return (S.pmChecks||[]).filter(c=>(!booth||c.booth===booth)&&(!date||c.date===date))
+ .slice().sort((a,b)=>a.t-b.t)}
+function pmCheckLabel(booth,date){const list=pmChecksFor(booth,date);
+ if(!list.length)return'Not checked';
+ const last=list[list.length-1];
+ return'Checked by '+last.name+' '+new Date(last.t).toLocaleTimeString()+(list.length>1?' · '+list.length+' checks':'')}
+function pmCheckSummary(booth){const list=pmChecksFor(booth,null);
+ if(!list.length)return'Not checked yet';
+ const last=list[list.length-1];
+ return list.length+' check'+(list.length>1?'s':'')+' · last by '+last.name+' '+last.date+' '+new Date(last.t).toLocaleTimeString()}
+function pmNameOptions(){return [...new Set([...(S.pmNames||[]),
+ ...S.tickets.map(t=>t.pm&&t.pm.name).filter(Boolean)])].sort()}
+function pmCheckForm(elId,booth,date){
+ window._pmCheckCtx={booth,date,elId};
+ const head=boothRows(date,booth)[0]||boothTemplate(booth)||{};
+ const el=document.getElementById(elId);if(!el)return;
+ el.innerHTML=`<div class="card" style="margin:8px 0;border:2px solid #2563eb">
+ <h3>📋 PM check — ${esc(booth)}</h3>
+ <p class="muted">Booth # ${esc(head.booth_no||'—')} · Column ${esc(head.hall||'—')} · ${esc(date)}<br>
+ Management side only. This check is <b>not</b> on the work ticket.</p>
+ <p>Current status: <b>${esc(pmCheckLabel(booth,date))}</b></p>
+ <label>Check type</label><select id="pmcheck-kind">
+  <option>Initial check</option><option>Final check</option><option>Other check</option></select>
+ <label>PM name</label>
+ <input id="pmcheck-name" list="pmcheck-list" placeholder="Pick from list or type your name" autocomplete="off">
+ <datalist id="pmcheck-list">${pmNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <label>📝 Write notes</label><textarea id="pmcheck-note" rows="4" placeholder="Write your notes here — what you checked, anything management should know…"></textarea>
+ <button class="good" style="width:100%;font-size:18px" onclick="pmCheckSave()">✅ Confirm PM check complete</button>
+ <button class="alt" style="width:100%" onclick="document.getElementById('${elId}').innerHTML=''">Cancel</button>
+ ${pmCheckLogHtml(booth,date)}
+ </div>`;
+ const inp=document.getElementById('pmcheck-name');if(inp)inp.focus();
+}
+function pmCheckFormDaily(i){const b=_boothList[i];if(b)pmCheckForm('pmcheck-daily-'+i,b.booth,cur.date)}
+function pmCheckFormWhole(i){const b=_boothList[i];if(!b)return;
+ const sel=document.getElementById('bd'+i);pmCheckForm('pmcheck-whole-'+i,b.booth,sel?sel.value:cur.date)}
+function pmCheckSave(){const ctx=window._pmCheckCtx;if(!ctx)return;
+ const name=(document.getElementById('pmcheck-name')?.value||'').trim();
+ if(!name)return alert('Put the PM name in first (pick from the list or type it).');
+ const head=boothRows(ctx.date,ctx.booth)[0]||boothTemplate(ctx.booth)||{};
+ const chk={id:'pmchk'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth:ctx.booth,booth_no:head.booth_no||'',hall:head.hall||'',date:ctx.date,
+  name,kind:document.getElementById('pmcheck-kind')?.value||'Initial check',
+  note:(document.getElementById('pmcheck-note')?.value||'').trim(),t:Date.now()};
+ S.pmChecks=S.pmChecks||[];S.pmChecks.push(chk);
+ if(!(S.pmNames||[]).some(n=>n.toLowerCase()===name.toLowerCase())){
+  S.pmNames=S.pmNames||[];S.pmNames.push(name)}
+ notify('pm-check',`📋 PM check: ${chk.booth} ${chk.booth_no} · Column ${chk.hall||'—'} (${chk.date}) — ${chk.kind} by ${name}${chk.note?' — '+chk.note:''}`);
+ save();alert(`PM check logged ✅ ${chk.booth} — ${chk.kind} by ${name}. Not on the work ticket.`);
+ render()}
+function pmCheckLogHtml(booth,date){const list=pmChecksFor(booth,date);
+ if(!list.length)return'<p class="muted">No PM checks logged for this booth/day yet.</p>';
+ return '<h3>PM check log</h3>'+list.map(c=>`<p>✅ <b>${esc(c.kind||'Check')}</b> by <b>${esc(c.name)}</b>
+  <span class="muted">${esc(c.date)} ${new Date(c.t).toLocaleTimeString()}</span>
+  ${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):'<br><span class="muted">No notes written.</span>'}
+  ${(c.noteHistory||[]).map(h=>'<br><span class="muted">✏️ Note edited '+new Date(h.t).toLocaleString()+': “'+esc(h.old||'(blank)')+'” → “'+esc(h.new||'(blank)')+'”</span>').join('')}
+  <br><button class="alt" onclick="pmCheckEditNote('${c.id}')">✏️ Edit notes</button></p>`).join('')}
+function pmCheckBoothBlock(booth,date){
+ return `<div class="card" style="margin:8px 0;border:2px solid #2563eb">
+ <h3>📋 PM check <span class="pill">management only</span></h3>
+ <p>Status: ${pmChecksFor(booth,date).length?'<span class="green"><b>'+esc(pmCheckLabel(booth,date))+'</b></span>':'<span class="amber"><b>⚠️ Not checked</b></span>'}<br>
+ <span class="muted">Separate booth log — not on the work ticket.</span></p>
+ <button style="width:100%;font-size:18px" onclick="pmCheckForm('pmcheck-booth','${esc(booth).replace(/'/g,"\\'")}','${esc(date)}')">📋 PM check</button>
+ <div id="pmcheck-booth"></div>
+ ${pmCheckLogHtml(booth,date)}
+ </div>`}
+function pmCheckMgmtBlock(){
+ const booths=boothsOn(cur.date);
+ const checked=booths.filter(h=>pmChecksFor(h.booth,cur.date).length);
+ const unchecked=booths.filter(h=>!pmChecksFor(h.booth,cur.date).length);
+ const log=pmChecksFor(null,cur.date);
+ return `<h3>📋 PM checks — ${esc(cur.date)} <span class="pill">management only</span></h3>
+ <p><b>${checked.length} of ${booths.length} booths PM-checked</b> · <b>${unchecked.length} not checked</b>
+ <span class="muted">Separate booth log — not on work tickets. Use Daily Booths for the PM check button on each booth.</span></p>
+ ${unchecked.length?`<p class="amber"><b>⚠️ Not PM-checked yet:</b> ${unchecked.map(h=>esc(h.booth)).join(', ')}</p>`:'<p class="green"><b>All booths PM-checked today ✅</b></p>'}
+ ${log.length?log.map(c=>`<p>✅ <b>${esc(c.booth)}</b> ${esc(c.booth_no||'')} · Column ${esc(c.hall||'—')} — ${esc(c.kind||'Check')} by <b>${esc(c.name)}</b>
+  <span class="muted">${new Date(c.t).toLocaleTimeString()}</span>${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):''}</p>`).join('')
+  :'<p class="muted">No PM checks logged today yet.</p>'}
+ <div class="row"><button class="alt" onclick="pmCheckCopyLog()">📋 Copy today's PM check log</button>
+ <button class="alt" onclick="pmCheckExportCsv()">⬇️ Export all PM checks (CSV)</button></div>`}
+function pmCheckLogText(date){const list=pmChecksFor(null,date||cur.date);
+ return 'PM checks — '+(date||cur.date)+'\n'+(list.length?list.map(c=>
+  `${c.booth} ${c.booth_no||''} · Column ${c.hall||'—'} · ${c.kind||'Check'} by ${c.name} · ${new Date(c.t).toLocaleTimeString()}${c.note?' · '+c.note:''}`).join('\n')
+  :'No PM checks logged.')}
+function pmCheckCopyLog(){const t=pmCheckLogText(cur.date);
+ if(navigator.clipboard)navigator.clipboard.writeText(t);
+ alert('Copied — paste anywhere.\n\n'+t)}
+function pmCheckExportCsv(){const list=pmChecksFor(null,null);
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=['Date,Booth,Booth Number,Column,Check Type,PM,Time,Note',
+  ...list.map(c=>[c.date,c.booth,c.booth_no,c.hall,c.kind||'Check',c.name,new Date(c.t).toLocaleString(),c.note].map(q).join(','))].join('\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='pm-checks.csv';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+
+function supCheckEditNote(id){const c=(S.supChecks||[]).find(x=>x.id===id);if(!c)return;
+ const v=prompt('Edit rigging supervisor check notes — '+c.booth+' by '+c.name,c.note||'');
+ if(v===null)return;const nv=v.trim();if(nv===(c.note||''))return;
+ c.noteHistory=c.noteHistory||[];c.noteHistory.push({old:c.note||'',new:nv,t:Date.now(),by:'Management'});
+ c.note=nv;save();render()}
+function pmCheckEditNote(id){const c=(S.pmChecks||[]).find(x=>x.id===id);if(!c)return;
+ const v=prompt('Edit PM check notes — '+c.booth+' by '+c.name,c.note||'');
+ if(v===null)return;const nv=v.trim();if(nv===(c.note||''))return;
+ c.noteHistory=c.noteHistory||[];c.noteHistory.push({old:c.note||'',new:nv,t:Date.now(),by:'Management'});
+ c.note=nv;save();render()}
+
+
+/* ===== REPORTS — MANAGEMENT ONLY (PIN), by booth and by day (Richard) =====
+   Everything in one place: crew/positions, check-ins/outs, tickets,
+   rigging supervisor + PM checks with notes, messages/requests, gear/cage,
+   finished status, accomplished notes. Crew/lead never see reports.
+   Reports are separate from the work ticket. */
+function reportData(b,d){
+ const list=rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)})).filter(r=>r.date===d&&r.booth===b);
+ const head=list[0]||boothTemplate(b)||{};
+ const crew=list.map(r=>{const k=key(d,b)+'|'+r._name,ck=r._name?(S.check[k]||{}):{};
+   return{position:r.position.replace(/^LAS - /,''),name:r._name,
+    attend:r._name?(S.attend[k]||(ck.in?'Present':'')):'',
+    in:ck.in||null,out:ck.out||null,autoNote:ck.autoNote||''}});
+ const tickets=ticketsFor(b,d);
+ const fin=S.finished[key(d,b)]||null;
+ const pkg=S.packages[key(d,b)]||null;
+ return{booth:b,date:d,head,crew,
+  filled:crew.filter(c=>c.name).length,total:crew.length,
+  checkedIn:crew.filter(c=>c.in&&!c.out).length,checkedOut:crew.filter(c=>c.out).length,
+  tickets,ticketFin:tickets.filter(t=>t.state==='finalized'||t.pm).length,
+  ticketPend:tickets.filter(t=>!(t.state==='finalized'||t.pm)).length,
+  supChecks:supChecksFor(b,d),pmChecks:pmChecksFor(b,d),
+  supReqs:supRequestsFor(b,d),
+  msgs:S.msgs.filter(m=>m.booth===b&&m.date===d),
+  requests:S.requests.filter(r=>r.date===d&&(r.currentBooth===b||r.assignedBooth===b)),
+  feedback:(S.feedback||[]).filter(f=>f.date===d&&f.booth===b),
+  missing:S.missing.filter(m=>m.booth===b&&m.date===d),
+  waiting:S.waiting.filter(m=>m.booth===b&&m.date===d),
+  gear:gearStatus(d,b),pkg,finished:fin,
+  accomplished:[fin&&fin.acc?fin.acc:'',...tickets.map(t=>t.acc||'')].filter(Boolean)}}
+function reportOpenCount(rd){return rd.supReqs.filter(r=>r.status!=='done').length
+ +rd.requests.filter(r=>r.status==='Pending').length+rd.missing.filter(m=>m.status!=='found').length}
+function reportMatchesFilter(rd){
+ const q=cur.reportQuery.trim().toLowerCase();
+ if(q&&!(rd.booth.toLowerCase().includes(q)||String(rd.head.booth_no||'').toLowerCase().includes(q)
+   ||rd.crew.some(c=>c.name.toLowerCase().includes(q))))return false;
+ if(cur.reportFilter==='not-finished')return !rd.finished&&!(rd.tickets.length&&!rd.ticketPend);
+ if(cur.reportFilter==='missing-checks')return !rd.supChecks.length||!rd.pmChecks.length;
+ if(cur.reportFilter==='open-requests')return reportOpenCount(rd)>0;
+ if(cur.reportFilter==='awaiting-tickets')return rd.ticketPend>0;
+ return true}
+function reportDayHtml(rd,open){
+ const t=t=>t?new Date(t).toLocaleTimeString():'—';
+ return `<details ${open?'open':''} class="card" style="margin:8px 0">
+ <summary style="cursor:pointer;font-size:18px"><b>${esc(rd.booth)}</b> ${esc(rd.head.booth_no||'')}
+  · Column ${esc(rd.head.hall||'—')} · ${esc(rd.date)}<br>
+  <span class="muted">${rd.filled}/${rd.total} filled · ${rd.checkedIn} checked in · ${rd.checkedOut} checked out ·
+  ${rd.tickets.length} ticket${rd.tickets.length===1?'':'s'} (${rd.ticketFin} finalized${rd.ticketPend?', '+rd.ticketPend+' awaiting PM':''}) ·
+  🦺 ${rd.supChecks.length?'checked':'<b>not checked</b>'} · 📋 PM ${rd.pmChecks.length?'checked':'<b>not checked</b>'} ·
+  ${rd.finished?'🏁 finished':'not finished'}${reportOpenCount(rd)?' · ⚠️ '+reportOpenCount(rd)+' open item(s)':''}</span></summary>
+ <h3>Crew / positions</h3>
+ ${rd.crew.length?`<table><tr><th>Position</th><th>Name</th><th>Present</th><th>In</th><th>Out</th></tr>
+  ${rd.crew.map(c=>`<tr><td>${esc(c.position)}</td><td>${c.name?esc(c.name):'<span class="red"><b>UNFILLED</b></span>'}</td>
+   <td>${esc(c.attend||'—')}</td><td>${t(c.in)}</td><td>${t(c.out)}${c.autoNote?'<br><span class="amber">'+esc(c.autoNote)+'</span>':''}</td></tr>`).join('')}</table>`
+  :'<p class="muted">No crew rows.</p>'}
+ <h3>📝 Work tickets (${rd.tickets.length})</h3>
+ ${rd.tickets.length?rd.tickets.map(tk=>{const fin=tk.state==='finalized'||tk.pm;
+   const url=tk.pdfUrl||tk.driveUrl||'';
+   return `<p>${fin?'✅ <b>FINALIZED</b>':'🟡 <b>AWAITING PM SIGNATURE</b>'} — <b>${esc(ticketLabel(tk))}</b>
+   ${tk.purpose?' · '+esc(tk.purpose):''} · lead ${esc(tk.lead||'—')} · client ${esc(tk.client||'—')}
+   ${fin&&tk.pm?' · PM '+esc(tk.pm.name||''):''}
+   ${tk.acc?'<br>Accomplished: '+esc(tk.acc):''}
+   ${fin?(url?`<br>📄 <a href="${esc(url)}" target="_blank" rel="noopener">Work ticket PDF</a>`
+     :'<br><span class="muted">PDF: '+esc(tk.pdfFilename||ticketPdfName(tk))+' (Drive link appears after backend wiring)</span>'):''}</p>`}).join('')
+  :'<p class="muted">No tickets submitted.</p>'}
+ <h3>🦺 Rigging supervisor checks (${rd.supChecks.length})</h3>
+ ${rd.supChecks.length?rd.supChecks.map(c=>`<p>✅ <b>${esc(c.kind||'Check')}</b> by <b>${esc(c.name)}</b>
+   <span class="muted">${t(c.t)}</span>${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):''}</p>`).join('')
+  :'<p class="amber"><b>⚠️ Not checked</b></p>'}
+ <h3>📋 PM checks (${rd.pmChecks.length})</h3>
+ ${rd.pmChecks.length?rd.pmChecks.map(c=>`<p>✅ <b>${esc(c.kind||'Check')}</b> by <b>${esc(c.name)}</b>
+   <span class="muted">${t(c.t)}</span>${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):''}</p>`).join('')
+  :'<p class="amber"><b>⚠️ Not checked</b></p>'}
+ <h3>🏁 Finished / accomplished</h3>
+ ${rd.finished?`<p>✅ <b>${esc(rd.finished.status)}</b> by ${esc(rd.finished.by)} <span class="muted">${t(rd.finished.t)}</span>
+   ${rd.finished.ret==='Yes'?'<br>Need to return: '+esc(rd.finished.left||''):''}
+   ${rd.finished.delay?'<br>Delays: '+esc(rd.finished.delay):''}</p>`
+  :'<p class="muted">Not marked finished.</p>'}
+ ${rd.accomplished.length?rd.accomplished.map(a=>`<p>• ${esc(a)}</p>`).join(''):'<p class="muted">No accomplished notes yet.</p>'}
+ <h3>📦 Gear / cage</h3>
+ <p>Gear: <b>${esc(rd.gear)}</b>${rd.pkg?`${rd.pkg.claimed?'<br>Claimed/built by: '+esc(rd.pkg.builtBy||rd.pkg.claimed):''}
+  ${rd.pkg.builtDate?'<br>Date built: '+esc(rd.pkg.builtDate):''}
+  ${rd.pkg.notes?'<br>Cage notes: '+esc(rd.pkg.notes):''}`:''}</p>
+ ${rd.missing.length?`<h3>🧩 Missing gear (${rd.missing.filter(m=>m.status!=='found').length} open · ${rd.missing.filter(m=>m.status==='found').length} found)</h3>`+rd.missing.map(m=>m.status==='found'?`<p class="green">✅ Found: <b>${esc(missingLabel(m))}</b> — found by ${esc(m.resolvedBy||'—')} <span class="muted">(reported by ${esc(m.by||'—')}, ${esc(m.role||'lead')}${m.note?' · '+esc(m.note):''})</span></p>`:`<p class="red">🧩 <b>Missing: ${esc(missingLabel(m))}</b> <span class="muted">reported by ${esc(m.by||'—')} (${esc(m.role||'lead')})</span>${m.note?'<br>Note: '+esc(m.note):''}</p>`).join(''):''}
+ ${rd.waiting.length?rd.waiting.map(m=>`<p>⏳ Waiting on ${esc(m.what)}</p>`).join(''):''}
+ <h3>💬 Feedback (${rd.feedback.length})</h3>
+ ${rd.feedback.length?rd.feedback.map(f=>`<p>${esc(fbCatLabel(f.category))} · ${esc(fbRoleLabel(f.role))}${f.name?' · '+esc(f.name):''}${f.stars?' · '+'★'.repeat(f.stars):''} · ${esc(f.status)}<br>${esc(f.message)}</p>`).join(''):'<p class="muted">No feedback for this booth/day.</p>'}
+ <h3>💬 Messages / requests</h3>
+ ${rd.supReqs.map(r=>`<p>🦺 Supervisor request — ${esc(r.reason)} (${esc(r.urgency)}) · ${esc(supStatusLabel(r))} · asked by ${esc(r.requester)}${r.note?'<br>Note: '+esc(r.note):''}</p>`).join('')}
+ ${rd.requests.map(r=>`<p>🙋 ${esc(r.name)} (${esc(r.pos||'')}) — ${esc(r.status)}${r.assignedBooth?' → '+esc(r.assignedBooth):''}${r.note?'<br>Note: '+esc(r.note):''}</p>`).join('')}
+ ${rd.msgs.length?rd.msgs.slice().reverse().map(m=>`<p><b>${esc(m.from)}</b> → <b>${m.to==='management'?'Management':m.toName?esc(m.toName):'Lead'}</b>
+   <span class="muted">${t(m.t)}</span><br>${esc(m.text)}</p>`).join(''):'<p class="muted">No messages.</p>'}
+ </details>`}
+function reportDayText(rd){
+ const t=x=>x?new Date(x).toLocaleTimeString():'—';
+ const L=[`${rd.booth} ${rd.head.booth_no||''} · Column ${rd.head.hall||'—'} · ${rd.date}`,
+ `Crew ${rd.filled}/${rd.total} filled · ${rd.checkedIn} in · ${rd.checkedOut} out`,
+ ...rd.crew.map(c=>`  ${c.position}: ${c.name||'UNFILLED'}${c.in?' in '+t(c.in):''}${c.out?' out '+t(c.out):''}`),
+ `Tickets: ${rd.tickets.length} (${rd.ticketFin} finalized, ${rd.ticketPend} awaiting PM)`,
+ ...rd.tickets.map(tk=>`  ${ticketLabel(tk)} ${(tk.state==='finalized'||tk.pm)?'FINALIZED':'AWAITING PM'} lead ${tk.lead||''} client ${tk.client||''}${tk.acc?' — '+tk.acc:''}`),
+ `Rigging supervisor check: ${rd.supChecks.length?rd.supChecks.map(c=>(c.kind||'Check')+' by '+c.name+' '+t(c.t)+(c.note?' — Notes: '+c.note:'')).join('; '):'NOT CHECKED'}`,
+ `PM check: ${rd.pmChecks.length?rd.pmChecks.map(c=>(c.kind||'Check')+' by '+c.name+' '+t(c.t)+(c.note?' — Notes: '+c.note:'')).join('; '):'NOT CHECKED'}`,
+ `Finished: ${rd.finished?rd.finished.status+' by '+rd.finished.by:'not finished'}`,
+ ...rd.accomplished.map(a=>'Accomplished: '+a),
+ `Gear: ${rd.gear}${rd.pkg&&rd.pkg.notes?' · Cage notes: '+rd.pkg.notes:''}`,
+ ...rd.missing.map(m=>(m.status==='found'?'Missing gear FOUND: ':'Missing gear: ')+missingLabel(m)+' (reported by '+(m.by||'')+', '+(m.role||'lead')+(m.note?' — '+m.note:'')+(m.status==='found'?' — found by '+(m.resolvedBy||''):'' )+')'),
+ ...rd.supReqs.map(r=>'Supervisor request: '+r.reason+' · '+supStatusLabel(r)),
+ ...rd.requests.map(r=>'Request: '+r.name+' · '+r.status),
+ ...rd.msgs.map(m=>'Message: '+m.from+' → '+(m.to==='management'?'Management':m.toName||'Lead')+': '+m.text)];
+ return L.join('\n')}
+function reportsView(){
+ if(!cur.mgmt){cur.view='home';return render()}
+ if(!cur.reportDate)cur.reportDate=cur.date;
+ const boothNames=[...new Set(rows.map(r=>r.booth))].sort((a,b)=>a.localeCompare(b));
+ if(!cur.reportBooth||!boothNames.includes(cur.reportBooth))cur.reportBooth=boothNames[0]||'';
+ const tab=cur.reportTab;
+ let body='',title='';
+ if(tab==='booth'){
+  const ds=[...new Set(rows.filter(r=>r.booth===cur.reportBooth).map(r=>r.date))]
+   .sort((a,b)=>new Date(a)-new Date(b));
+  const rds=ds.map(d=>reportData(cur.reportBooth,d)).filter(reportMatchesFilter);
+  title='Report — '+cur.reportBooth+' (all days)';
+  window._reportText=title+'\n\n'+rds.map(reportDayText).join('\n\n');
+  window._reportCsvRows=rds;
+  const tot={tickets:rds.reduce((a,r)=>a+r.tickets.length,0),
+   fin:rds.reduce((a,r)=>a+r.ticketFin,0),pend:rds.reduce((a,r)=>a+r.ticketPend,0),
+   sup:rds.filter(r=>r.supChecks.length).length,pm:rds.filter(r=>r.pmChecks.length).length,
+   finished:rds.filter(r=>r.finished).length};
+  body=`<label>Booth</label><input id="rep-booth" list="rep-booths" value="${esc(cur.reportBooth)}"
+    onchange="cur.reportBooth=this.value;render()">
+   <datalist id="rep-booths">${boothNames.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+   <p><span class="pill">${rds.length} day(s) shown</span><span class="pill">${tot.finished} finished</span>
+   <span class="pill">${tot.tickets} tickets · ${tot.fin} finalized · ${tot.pend} awaiting PM</span>
+   <span class="pill">🦺 checked ${tot.sup}/${rds.length} days</span><span class="pill">📋 PM checked ${tot.pm}/${rds.length} days</span></p>
+   ${rds.map((rd,i)=>reportDayHtml(rd,i===rds.length-1)).join('')||'<p class="muted">Nothing matches.</p>'}`;
+ }else{
+  const d=cur.reportDate;
+  const all=boothsOn(d).map(h=>reportData(h.booth,d)).sort((a,b)=>a.booth.localeCompare(b.booth));
+  const rds=all.filter(reportMatchesFilter);
+  title='Report — '+d+' (all booths)';
+  window._reportText=title+'\n\n'+rds.map(reportDayText).join('\n\n');
+  window._reportCsvRows=rds;
+  const tot={booths:all.length,finished:all.filter(r=>r.finished).length,
+   tickets:all.reduce((a,r)=>a+r.tickets.length,0),
+   fin:all.reduce((a,r)=>a+r.ticketFin,0),pend:all.reduce((a,r)=>a+r.ticketPend,0),
+   sup:all.filter(r=>r.supChecks.length).length,pm:all.filter(r=>r.pmChecks.length).length,
+   inNow:all.reduce((a,r)=>a+r.checkedIn,0),open:all.reduce((a,r)=>a+reportOpenCount(r),0),feedback:(S.feedback||[]).filter(f=>f.date===d).length,feedbackOpen:(S.feedback||[]).filter(f=>f.date===d&&f.status!=='done').length};
+  body=`<label>Day</label><select onchange="cur.reportDate=this.value;render()">
+    ${dates.map(x=>`<option ${x===d?'selected':''}>${x}</option>`).join('')}</select>
+   <p><span class="pill">${tot.booths} booths</span><span class="pill">🏁 ${tot.finished} finished</span>
+   <span class="pill">${tot.tickets} tickets · ${tot.fin} finalized · ${tot.pend} awaiting PM</span>
+   <span class="pill">🦺 supervisor-checked ${tot.sup}/${tot.booths}</span>
+   <span class="pill">📋 PM-checked ${tot.pm}/${tot.booths}</span>
+   <span class="pill">✅ ${tot.inNow} crew checked in</span><span class="pill">⚠️ ${tot.open} open requests/items</span><span class="pill">💬 ${tot.feedback} feedback (${tot.feedbackOpen} open)</span></p>
+   <p class="muted">Showing ${rds.length} of ${all.length} booths. Tap a booth to expand everything.</p>
+   ${rds.map(rd=>reportDayHtml(rd,false)).join('')||'<p class="muted">Nothing matches.</p>'}`;
+ }
+ $('#app').innerHTML=`<button class="alt noprint" onclick="cur.view='mgmt';render()">← Back to management</button>
+ <div class="card"><div class="big">📊 Reports <span class="pill">management only</span></div>
+ <div class="row noprint">
+  <button class="${tab==='booth'?'':'alt'}" style="width:100%" onclick="cur.reportTab='booth';render()">🏢 By Booth</button>
+  <button class="${tab==='day'?'':'alt'}" style="width:100%" onclick="cur.reportTab='day';render()">📅 By Day</button>
+ </div>
+ <div class="noprint"><label>Search booth / number / crew name</label>
+ <input value="${esc(cur.reportQuery)}" placeholder="Search…" oninput="cur.reportQuery=this.value;clearTimeout(window._repT);window._repT=setTimeout(render,350)">
+ <label>Filter</label><select onchange="cur.reportFilter=this.value;render()">
+  ${[['all','Everything'],['not-finished','Not finished'],['missing-checks','Missing supervisor or PM check'],
+     ['open-requests','Open requests / missing gear'],['awaiting-tickets','Tickets awaiting PM']]
+    .map(([v,l])=>`<option value="${v}" ${cur.reportFilter===v?'selected':''}>${l}</option>`).join('')}
+ </select>
+ <div class="row"><button class="alt" onclick="window.print()">🖨 Print report</button>
+ <button class="alt" onclick="reportCopy()">📋 Copy report text</button>
+ <button class="alt" onclick="reportCsv()">⬇️ Download CSV</button></div></div>
+ <h2>${esc(title)}</h2>
+ ${body}
+ </div>`;
+}
+function reportCopy(){const t=window._reportText||'';
+ if(navigator.clipboard)navigator.clipboard.writeText(t);
+ alert('Report copied — paste anywhere.')}
+function reportCsv(){const rds=window._reportCsvRows||[];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const head=['Date','Booth','Booth Number','Column','Crew Filled','Crew Total','Checked In','Checked Out',
+  'Tickets','Tickets Finalized','Tickets Awaiting PM','Rigging Supervisor Check','Supervisor Notes',
+  'PM Check','PM Notes','Finished','Accomplished','Gear','Missing Gear Open','Missing Gear Found','Open Items'];
+ const lines=[head.join(',')].concat(rds.map(rd=>[rd.date,rd.booth,rd.head.booth_no||'',rd.head.hall||'',
+  rd.filled,rd.total,rd.checkedIn,rd.checkedOut,rd.tickets.length,rd.ticketFin,rd.ticketPend,
+  rd.supChecks.length?rd.supChecks.map(c=>c.name+' '+new Date(c.t).toLocaleTimeString()).join('; '):'NOT CHECKED',
+  rd.supChecks.map(c=>c.note).filter(Boolean).join(' | '),
+  rd.pmChecks.length?rd.pmChecks.map(c=>c.name+' '+new Date(c.t).toLocaleTimeString()).join('; '):'NOT CHECKED',
+  rd.pmChecks.map(c=>c.note).filter(Boolean).join(' | '),
+  rd.finished?rd.finished.status:'Not finished',rd.accomplished.join(' | '),rd.gear,rd.missing.filter(m=>m.status!=='found').map(m=>missingLabel(m)+' ('+(m.by||'')+', '+(m.role||'lead')+')').join(' | '),rd.missing.filter(m=>m.status==='found').map(m=>missingLabel(m)+' found by '+(m.resolvedBy||'')).join(' | '),reportOpenCount(rd)].map(q).join(',')));
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));
+ a.download='crew-portal-report.csv';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+
+
+/* ===== GIVE FEEDBACK — for CES, improve the site (Richard 2026-12-24) =====
+   Visible on crew card, lead view, cage view, and management.
+   Not for urgent booth issues: UI tells people to message management /
+   request rigging supervisor instead. Management reads it in the
+   Feedback inbox on the management home page. */
+const FB_CATS=[['idea','💡 Idea'],['bug','🐞 Bug / broken'],['confusing','😕 Confusing'],['works-great','⭐ Works great'],['other','💬 Other']];
+const FB_ROLES=[['crew','Crew'],['lead','Lead'],['cage','Cage'],['management','Management']];
+function fbCatLabel(c){const x=FB_CATS.find(([v])=>v===c);return x?x[1]:c}
+function fbRoleLabel(r){const x=FB_ROLES.find(([v])=>v===r);return x?x[1]:r}
+function feedbackButton(ctx,role,booth){
+ return `<button class="alt" style="width:100%" onclick="feedbackForm('${ctx}','${role}','${esc(booth||'').replace(/'/g,"\\'")}')">💬 Give feedback</button><div id="fb-${ctx}"></div>`;
+}
+function feedbackForm(ctx,role,booth){
+ const el=document.querySelector('#fb-'+ctx);if(!el)return;
+ const knownName=role==='cage'?(localStorage.getItem('cp_cage_name')||''):cur.name||'';
+ const boothNames=[...new Set(rows.map(r=>r.booth))].sort((a,b)=>a.localeCompare(b));
+ el.innerHTML=`<div class="card" style="margin:8px 0;border:2px solid #2563eb">
+ <h3>💬 Give feedback</h3>
+ <p class="muted">CES feedback to improve this site — ideas, bugs, confusing bits, or what works great.
+ <b>Urgent booth issue?</b> Don't use this form — message management or request a rigging supervisor instead.</p>
+ <label>Your name (optional)</label>
+ <input id="fb-name-${ctx}" autocomplete="off" placeholder="Optional — leave blank to stay anonymous" value="${esc(knownName)}">
+ <label>Your role</label>
+ <select id="fb-role-${ctx}">${FB_ROLES.map(([v,l])=>`<option value="${v}" ${v===role?'selected':''}>${l}</option>`).join('')}</select>
+ <label>Booth (optional)</label>
+ <input id="fb-booth-${ctx}" list="fb-booths-${ctx}" autocomplete="off" placeholder="Optional booth name" value="${esc(booth||'')}">
+ <datalist id="fb-booths-${ctx}">${boothNames.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+ <label>Category</label>
+ <select id="fb-cat-${ctx}">${FB_CATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+ <label>Star rating (optional)</label>
+ <select id="fb-stars-${ctx}"><option value="">No rating</option>
+ ${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}${'☆'.repeat(5-n)} (${n})</option>`).join('')}</select>
+ <label>Your feedback (required)</label>
+ <textarea id="fb-msg-${ctx}" rows="4" placeholder="What should we fix, add, or keep doing?"></textarea>
+ <button class="good" style="width:100%" onclick="submitFeedback('${ctx}')">Send feedback</button>
+ <button class="alt" onclick="document.querySelector('#fb-${ctx}').innerHTML=''">Cancel</button>
+ </div>`;
+ const m=document.querySelector('#fb-msg-'+ctx);if(m)m.focus();
+}
+function submitFeedback(ctx){
+ const msg=(document.querySelector('#fb-msg-'+ctx)?.value||'').trim();
+ if(!msg){alert('Please write your feedback first.');return}
+ const name=(document.querySelector('#fb-name-'+ctx)?.value||'').trim();
+ const role=document.querySelector('#fb-role-'+ctx)?.value||'crew';
+ const booth=(document.querySelector('#fb-booth-'+ctx)?.value||'').trim();
+ const cat=document.querySelector('#fb-cat-'+ctx)?.value||'other';
+ const stars=parseInt(document.querySelector('#fb-stars-'+ctx)?.value||'',10)||0;
+ S.feedback=S.feedback||[];
+ S.feedback.unshift({id:'fb'+Date.now()+Math.random().toString(36).slice(2,7),
+  date:cur.date,t:Date.now(),name,role,booth,category:cat,stars,message:msg,
+  status:'new',readAt:null,doneAt:null});
+ notify('feedback',`💬 Feedback (${fbCatLabel(cat)}, ${fbRoleLabel(role)}${name?', '+name:''}${booth?', '+booth:''}): ${msg}`);
+ save();
+ alert('Thanks — feedback sent ✅ Management will read it in the Feedback inbox.');
+ render();
+}
+function fbSetStatus(id,status){
+ if(!cur.mgmt)return;
+ const f=(S.feedback||[]).find(x=>x.id===id);if(!f)return;
+ f.status=status;
+ if(status==='read'||status==='done')f.readAt=f.readAt||Date.now();
+ if(status==='done')f.doneAt=Date.now();else f.doneAt=null;
+ save();render();
+}
+function feedbackInboxBlock(){
+ const all=S.feedback||[];
+ const open=all.filter(f=>f.status!=='done');
+ const unread=all.filter(f=>f.status==='new');
+ const list=all.filter(f=>
+  (cur.fbShow==='all'||(cur.fbShow==='open'&&f.status!=='done')||(cur.fbShow==='new'&&f.status==='new'))&&
+  (cur.fbCat==='all'||f.category===cur.fbCat)&&
+  (cur.fbRole==='all'||f.role===cur.fbRole));
+ const catCounts={};all.forEach(f=>catCounts[f.category]=(catCounts[f.category]||0)+1);
+ return `<h3>💬 Feedback inbox (${open.length} open · ${unread.length} new · ${all.length} total)</h3>
+ <p class="muted">CES site feedback from crew, leads, cage, and management. Urgent booth issues should come through messages / rigging supervisor requests, not here.</p>
+ <p>${FB_CATS.map(([v,l])=>`<span class="pill">${l}: ${catCounts[v]||0}</span>`).join('')}</p>
+ <div class="row">
+ <select onchange="cur.fbShow=this.value;render()">
+  ${[['open','Open (not done)'],['new','New only'],['all','All feedback']].map(([v,l])=>`<option value="${v}" ${cur.fbShow===v?'selected':''}>${l}</option>`).join('')}
+ </select>
+ <select onchange="cur.fbCat=this.value;render()">
+  <option value="all" ${cur.fbCat==='all'?'selected':''}>All categories</option>
+  ${FB_CATS.map(([v,l])=>`<option value="${v}" ${cur.fbCat===v?'selected':''}>${l}</option>`).join('')}
+ </select>
+ <select onchange="cur.fbRole=this.value;render()">
+  <option value="all" ${cur.fbRole==='all'?'selected':''}>All roles</option>
+  ${FB_ROLES.map(([v,l])=>`<option value="${v}" ${cur.fbRole===v?'selected':''}>${l}</option>`).join('')}
+ </select>
+ </div>
+ ${list.length?list.map(f=>`<div class="card" style="margin:8px 0;${f.status==='new'?'border:2px solid #d97706':''}">
+  <p>${f.status==='new'?'<span class="pill" style="background:#d97706;color:#fff">NEW</span> ':f.status==='done'?'<span class="pill">✅ Done</span> ':'<span class="pill">Read</span> '}
+  <b>${esc(fbCatLabel(f.category))}</b> · ${esc(fbRoleLabel(f.role))}${f.name?' · <b>'+esc(f.name)+'</b>':' · anonymous'}
+  ${f.booth?' · Booth: <b>'+esc(f.booth)+'</b>':''} · ${esc(f.date)} <span class="muted">${new Date(f.t).toLocaleTimeString()}</span>
+  ${f.stars?'<br>'+'★'.repeat(f.stars)+'☆'.repeat(5-f.stars)+' ('+f.stars+'/5)':''}
+  <br>${esc(f.message)}</p>
+  <div class="row">
+  ${f.status==='new'?`<button class="alt" onclick="fbSetStatus('${f.id}','read')">Mark read</button>`:''}
+  ${f.status!=='done'?`<button class="good" onclick="fbSetStatus('${f.id}','done')">✅ Mark done</button>`
+                     :`<button class="alt" onclick="fbSetStatus('${f.id}','read')">Reopen</button>`}
+  </div></div>`).join('')
+ :'<p class="muted">No feedback matches that filter yet.</p>'}`;
+}
+
+function mgmtGate(){if(cur.mgmt){cur.view='mgmt';return render()}
+ const pin=prompt('Management PIN (managers only — leads don\'t need this):');
+ if(pin===CONFIG.managementPIN){cur.mgmt=true;cur.view='mgmt';render()}else if(pin!==null)alert('Wrong PIN.')}
+function overtimeAlerts(){
+ const now=new Date(),out=[];
+ boothsOn(cur.date).forEach(h=>{const list=boothRows(cur.date,h.booth);
+  const end=parseTime(list[0]?.time_out,cur.date);if(!end)return;
+  const _sum=ticketSummary(h.booth,cur.date);
+  const done=S.finished[key(cur.date,h.booth)]||(_sum.total&&!_sum.pend);
+  if(done)return;const mins=Math.round((end-now)/60000);
+  if(mins<0)out.push({b:h.booth,msg:`🔴 OVER TIME by ${-mins} min — no finished/ticket yet`,lead:(list.find(r=>/lead/i.test(r.position))||{}).name||'—'});
+  else if(mins<=30)out.push({b:h.booth,msg:`🟡 ${mins} min left of allotted time — not finished yet`,lead:(list.find(r=>/lead/i.test(r.position))||{}).name||'—'});});
+ return out;
+}
+function mgmtView(){
+ const booths=boothsOn(cur.date),fin=booths.filter(h=>S.finished[key(cur.date,h.booth)]);
+ const alerts=overtimeAlerts(),unread=S.notifs.filter(n=>!n.read).length;
+ const floaters=S.requests.filter(r=>r.date===cur.date&&r.status==='Pending');
+ const tomorrow=dates[dates.indexOf(cur.date)+1];
+ const eod=tomorrow?boothsOn(tomorrow).map(h=>{const l=boothRows(tomorrow,h.booth);
+   const lead=(l.find(r=>/lead/i.test(r.position))||{}).name||'TBD';
+   return `${h.booth} (${h.booth_no}) — call ${l[0]?.time_in||''} — Lead: ${lead}`}).join('\n'):'';
+ $('#app').innerHTML=`<button class="alt" onclick="cur.view='home';render()">← Back</button>
+ <div class="card"><div class="big">🔐 Management — ${cur.date}</div>${dateSel()}
+ <p><span class="pill">${booths.length} booths</span><span class="pill">${fin.length} finished</span>
+ <span class="pill">${unread} new notifications</span><span class="pill">${floaters.length} assignment requests</span><span class="pill">🦺 ${openSupRequests(null,cur.date).length} open supervisor requests</span><span class="pill">🦺 ${booths.filter(h=>supChecksFor(h.booth,cur.date).length).length} of ${booths.length} booths supervisor-checked</span><span class="pill">📋 ${booths.filter(h=>pmChecksFor(h.booth,cur.date).length).length} of ${booths.length} booths PM-checked</span><span class="pill">💬 ${(S.feedback||[]).filter(f=>f.status!=='done').length} open feedback</span><span class="pill">🧩 ${(S.missing||[]).filter(m=>m.date===cur.date&&m.status!=='found').length} missing gear open</span></p>
+ <div class="row"><button style="width:100%" onclick="cur.boothTab='whole';cur.view='booths';render()">🏢 Whole Show Booths</button>
+ <button style="width:100%" onclick="cur.boothTab='daily';cur.view='booths';render()">📅 Daily Booths</button></div>
+ <button class="warn" style="width:100%" onclick="cur.view='early';render()">➕ Add booth day<br><span style="font-size:14px;font-weight:600">Early start or extra day</span></button>
+ <button style="width:100%;font-size:19px" onclick="cur.view='reports';render()">📊 Reports — by booth / by day</button>
+ ${feedbackButton('mgmt','management','')}
+ ${pushCard()}
+ ${supQueueBlock()}
+ ${supCheckMgmtBlock()}
+ ${pmCheckMgmtBlock()}
+ ${alerts.length?`<h3>⏰ Time alerts</h3>${alerts.map(a=>`<p>${a.msg}<br><b>${esc(a.b)}</b> · Lead: ${esc(a.lead)}</p>`).join('')}`:'<p class="green">No booths near/over allotted time.</p>'}
+ <h3>🏁 Booths finished (${fin.length} of ${booths.length})</h3>
+ ${booths.map(h=>{const f=S.finished[key(cur.date,h.booth)];
+  return f?`<p class="green">✅ <b>${esc(h.booth)}</b> — ${esc(f.status)} by ${esc(f.by)} ${new Date(f.t).toLocaleTimeString()} · ${esc(ticketSummary(h.booth,cur.date).text)}<br><span class="muted">${esc(f.acc)}</span></p>`
+          :`<p class="muted">⬜ ${esc(h.booth)} — not finished yet · Gear: ${gearStatus(cur.date,h.booth)} · ${esc(ticketSummary(h.booth,cur.date).text)}</p>`}).join('')}
+ ${(()=>{const autos=Object.entries(S.check).filter(([k,ck])=>k.startsWith(cur.date+'|')&&ck.autoNote)
+   .map(([k,ck])=>{const rest=k.slice(cur.date.length+1),i=rest.lastIndexOf('|');
+    return{booth:rest.slice(0,i),name:rest.slice(i+1),ck}});
+  return autos.length?`<h3>↪️ Auto check-outs (moved booths)</h3>`+autos.map(a=>
+   `<p><b>${esc(a.name)}</b> — ${esc(a.booth)}: ${esc(a.ck.autoNote)} <span class="muted">out ${new Date(a.ck.out).toLocaleTimeString()}</span></p>`).join(''):''})()}
+ ${checkedInBlock()}
+ ${mgmtComposeBlock()}
+ ${mgmtSentBlock()}
+ ${feedbackInboxBlock()}
+ <h3>💬 Messages — crew & lead inbox</h3>
+ ${S.msgs.map((m,i)=>({m,i})).filter(x=>x.m.date===cur.date).map(({m,i})=>
+  `<div class="card" style="margin:8px 0"><p><b>${esc(m.from)}</b>${m.position?' · '+esc(m.position):''} · <b>${esc(m.booth)}</b>${m.booth_no?' '+esc(m.booth_no):''} · ${esc(m.date)}
+   → <b>${m.to==='management'?'Management':m.toName?esc(m.toName):'Lead'}</b>${m.replyTo?' <span class="pill">↩️ reply</span>':''}${m.from==='Management'?' <span class="pill">sent by management</span>':''}
+   <span class="muted">${new Date(m.t).toLocaleTimeString()}</span><br>${esc(m.text)}</p>
+   ${m.from!=='Management'?`<textarea id="reply-${i}" rows="2" placeholder="Reply to ${esc(m.from)} in the site"></textarea>
+   <button onclick="mgmtReply(${i})">↩️ Reply</button>`:''}</div>`).join('')||'<p class="muted">No messages today.</p>'}
+ <h3>🔔 Notifications</h3>
+ ${S.notifs.slice(0,25).map(n=>`<p>${n.read?'':'<b>NEW</b> '}${esc(n.text)} <span class="muted">${new Date(n.t).toLocaleString()}</span></p>`).join('')||'<p class="muted">None yet.</p>'}
+ <button class="alt" onclick="S.notifs.forEach(n=>n.read=true);save();render()">Mark all read</button>
+ <h3>🙋 Floater board / booth requests</h3>
+ ${S.requests.filter(r=>r.date===cur.date).map((r,i)=>{
+  const whole=r.type==='whole-crew';
+  const matches=r.status==='Pending'&&!whole?unfilledMatches(r):[];
+  const sugg=r.status==='Pending'&&whole?wholeCrewSuggestions(r):[];
+  return `<div class="card" style="margin:8px 0;${whole?'border:2px solid #d97706':''}"><p><b>${esc(r.name)}</b> (${esc(r.pos)}) — ${r.status==='Pending'?'<span class="amber"><b>Pending</b></span>':esc(r.status)}
+  ${whole?`<br><span class="big" style="font-size:22px">👥 WHOLE CREW — ${r.crewSize} people</span> (${r.presentCount} present)
+   <br>Position mix: <b>${esc(r.mixText||mixText(r.mix))}</b>
+   <br>Crew: ${esc((r.crew||[]).map(c=>c.name).join(', '))}
+   <br>Current booth: <b>${esc(r.currentBooth||'—')}</b> ${esc(r.currentBoothNo||'')}`
+   :r.type==='new-booth'?`<br>Requesting a <b>new booth</b> · current: <b>${esc(r.currentBooth||'—')}</b> ${esc(r.currentBoothNo||'')}`:'<br>Requesting an assignment'}
+  ${r.avail?`<br>${esc(r.avail)}`:''}${r.note?`<br>Note: ${esc(r.note)}`:''}
+  ${r.assignedBooth?`<br><span class="green">Assigned → <b>${esc(r.assignedBooth)}</b> ${esc(r.assignedBoothNo||'')} (${esc(r.assignedPos||'')})</span>`:''}
+  ${r.mgmtNote?`<br>Management note: ${esc(r.mgmtNote)}`:''}</p>
+  ${r.status==='Pending'?(whole?`
+   <label>Booths close to this crew size (${r.crewSize} people) — unfilled spots today</label>
+   ${sugg.length?`<select id="reqbooth-${i}">${sugg.slice(0,8).map(g=>
+     `<option value="${esc(g.booth)}">${esc(g.booth)} ${esc(g.booth_no||'')} · Column ${esc(g.hall||'—')} · ${g.unfilled} unfilled (${g.sizeDiff===0?'exact size':g.sizeDiff+' off'}) · ${esc(mixText(g.mix))}</option>`).join('')}</select>`
+    :'<p class="red">No booths with unfilled spots today. Decline, or assign later when a booth opens.</p>'}
+   <label>Note to lead (optional)</label><input id="reqnote-${i}" placeholder="e.g. Whole crew head over when you wrap up">
+   <button class="good" ${sugg.length?'':'disabled'} onclick="reqAssignWholeCrew(${i})">✅ Assign whole crew together</button>
+   <button class="bad" onclick="reqDecline(${i})">Decline</button>`
+  :`
+   <label>Matching unfilled spots (${esc(posFamily(r.pos))})</label>
+   ${matches.length?`<select id="reqspot-${i}">${matches.slice(0,60).map(m=>
+     `<option value="${m._i}">${esc(m.booth)} ${esc(m.booth_no||'')} · Column ${esc(m.hall||'—')} · ${esc(m.position.replace(/^LAS - /,''))}</option>`).join('')}</select>`
+    :'<p class="red">No matching unfilled spots today. Decline, or assign later when a spot opens.</p>'}
+   <label>Note to crew (optional)</label><input id="reqnote-${i}" placeholder="e.g. Head to the new booth when you wrap up">
+   <button class="good" ${matches.length?'':'disabled'} onclick="reqAssignSpot(${i})">✅ Assign to selected booth</button>
+   <button class="bad" onclick="reqDecline(${i})">Decline</button>`):''}
+  </div>`}).join('')||'<p class="muted">No requests today.</p>'}
+ ${mgmtMissingBlock()}
+ <h3>📝 Work tickets — PM sign-off</h3>
+ ${S.tickets.filter(t=>t.date===cur.date).map(t=>{const fin=t.state==='finalized'||t.pm;
+  return `<p>${fin?'✅ <b>FINALIZED</b>':'🟡 <b>AWAITING PM SIGNATURE</b>'} — <b>${esc(t.booth)} ${esc(ticketLabel(t))}</b>${t.purpose?' · '+esc(t.purpose):''} · lead ${esc(t.lead)} · client ${esc(t.client)} · ${new Date(t.t).toLocaleTimeString()}
+  ${fin?`· PM: ${esc(t.pm.name)}`:''} <button onclick="openMgmtTicket('${t.id||''}',${S.tickets.indexOf(t)})">${fin?'View / admin correction':'Review, edit & sign'}</button></p>`}).join('')||'<p class="muted">None submitted yet today.</p>'}
+ <h3>📋 End-of-day text list ${tomorrow?'for '+tomorrow:''}</h3>
+ <pre id="eod">${esc(eod||'No next show day in data.')}</pre>
+ <button onclick="navigator.clipboard&&navigator.clipboard.writeText(document.querySelector('#eod').textContent);alert('Copied — paste into your text to the crew.')">Copy list</button>
+ ${clearTestDataBlock()}
+ <h3>All booths today</h3>
+ ${booths.map(h=>`<button class="alt" onclick="openBooth('${esc(h.booth)}')">${esc(h.booth)} ${esc(h.booth_no)}</button>`).join('')}
+ </div>`;
+ refreshPushStatus();
+}
+/* ===== MANAGER-INITIATED MESSAGING: message one person, a booth lead, or whole booth crew ===== */
+function boothPeople(d,b){
+ const seen=new Map();
+ rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)}))
+  .filter(r=>r.date===d&&r.booth===b&&r._name)
+  .forEach(r=>{const prev=seen.get(r._name);
+   if(!prev||/lead/i.test(r.position))seen.set(r._name,r)});
+ return [...seen.values()].sort((a,b2)=>(/lead/i.test(b2.position)?1:0)-(/lead/i.test(a.position)?1:0)||a._name.localeCompare(b2._name));
+}
+function personAssignment(name,d){
+ return rows.map((r,i)=>({...r,_i:i,_name:nameOf(r,i)}))
+  .find(r=>r.date===d&&r._name.toLowerCase()===String(name).toLowerCase())||null;
+}
+function pickMgmtPerson(name){cur.msgPerson=name;cur.msgQuery=name;render();
+ const t=document.querySelector('#mgmt-msg-text');if(t)t.focus()}
+function mgmtMsgSugg(){
+ const q=document.querySelector('#mgmt-msg-name')?.value||'';
+ cur.msgQuery=q;
+ const m=nameMatches(q).slice(0,10),el=document.querySelector('#mgmt-msg-sugg');if(!el)return;
+ el.innerHTML=!q.trim()?'':m.length?m.map(n=>{const a=personAssignment(n,cur.date);
+   return `<div onclick="pickMgmtPerson('${esc(n).replace(/'/g,"\\'")}')">${esc(n)}${a?` <span class="muted">— ${esc(a.booth)} · ${esc(a.position.replace(/^LAS - /,''))}</span>`:` <span class="muted">— no booth ${esc(cur.date)}</span>`}</div>`}).join('')
+  :`<div class="muted">No names match “${esc(q)}”. Try first or last name.</div>`;
+}
+/* ===== CHECKED-IN NOW: everyone currently in a booth today, messageable ===== */
+function ciEntries(){
+ const prefix=cur.date+'|',out=[];
+ Object.entries(S.check||{}).forEach(([k,ck])=>{
+  if(!k.startsWith(prefix)||!ck||!ck.in)return;
+  const rest=k.slice(prefix.length),i=rest.lastIndexOf('|');
+  if(i<0)return;
+  const booth=rest.slice(0,i),name=rest.slice(i+1);
+  const mine=rows.map((r,j)=>({...r,_i:j,_name:nameOf(r,j)}))
+   .filter(r=>r.date===cur.date&&r.booth===booth&&r._name===name);
+  const mineRow=mine.find(r=>/lead/i.test(r.position))||mine[0]||{};
+  const head=boothRows(cur.date,booth)[0]||mineRow;
+  const leadRow=boothPeople(cur.date,booth).find(r=>/lead/i.test(r.position));
+  out.push({name,booth,booth_no:head.booth_no||mineRow.booth_no||'',hall:head.hall||mineRow.hall||'',
+   position:mineRow.position?mineRow.position.replace(/^LAS - /,''):'—',
+   lead:leadRow?leadRow._name:'—',ck,inNow:!ck.out});
+ });
+ return out.sort((a,b)=>a.booth.localeCompare(b.booth)||a.name.localeCompare(b.name));
+}
+function openMsgToPerson(name,booth){
+ cur.msgMode='person';cur.msgPerson=name;cur.msgQuery=name;if(booth)cur.msgBooth=booth;
+ render();setTimeout(()=>{document.querySelector('#mgmt-compose')?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelector('#mgmt-msg-text')?.focus()},50);
+}
+function openMsgToBooth(booth){
+ cur.msgMode='booth';cur.msgBooth=booth;render();
+ setTimeout(()=>{document.querySelector('#mgmt-compose')?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelector('#mgmt-msg-text')?.focus()},50);
+}
+function filterCheckedIn(q){
+ q=String(q||'').trim().toLowerCase();
+ document.querySelectorAll('.ci-group').forEach(g=>{
+  let visible=0;
+  g.querySelectorAll('.ci-row').forEach(r=>{
+   const show=!q||(r.dataset.search||'').includes(q);
+   r.style.display=show?'':'none';if(show)visible++;
+  });
+  g.style.display=visible?'':'none';
+  const c=g.querySelector('.ci-count');if(c)c.textContent=visible;
+ });
+ const total=document.querySelector('#ci-visible-total');
+ if(total)total.textContent=[...document.querySelectorAll('.ci-group:not([style*="none"]) .ci-row')]
+  .filter(r=>r.style.display!=='none').length;
+}
+function ciRow(e){
+ const search=(e.name+' '+e.position+' '+e.booth+' '+e.booth_no+' '+e.hall+' '+e.lead).toLowerCase();
+ const mins=e.inNow?Math.max(0,Math.round((Date.now()-e.ck.in)/60000)):null;
+ return `<div class="ci-row card" data-search="${esc(search)}" style="margin:8px 0;padding:12px">
+  <p style="margin:4px 0"><b style="font-size:19px">${esc(e.name)}</b> · ${esc(e.position)}<br>
+  <b>${esc(e.booth)}</b>${e.booth_no?' '+esc(e.booth_no):''} · Column <b>${esc(e.hall||'—')}</b> · Lead: <b>${esc(e.lead)}</b><br>
+  ${e.inNow?`<span class="green"><b>Checked in ${new Date(e.ck.in).toLocaleTimeString()}</b></span> <span class="muted">(${mins} min ago)</span>`
+   :`<span class="amber"><b>Checked out ${new Date(e.ck.out).toLocaleTimeString()}</b></span> <span class="muted">in ${new Date(e.ck.in).toLocaleTimeString()}</span>${e.ck.autoNote?`<br><span class="amber">↪️ ${esc(e.ck.autoNote)}</span>`:''}`}</p>
+  <button class="good" onclick="openMsgToPerson('${esc(e.name).replace(/'/g,"\\'")}','${esc(e.booth).replace(/'/g,"\\'")}')">💬 Message ${esc(e.name.split(' ')[0])}</button>
+ </div>`;
+}
+function checkedInBlock(){
+ const all=ciEntries(),now=all.filter(e=>e.inNow),outToday=all.filter(e=>!e.inNow);
+ const groups=new Map();
+ now.forEach(e=>{if(!groups.has(e.booth))groups.set(e.booth,[]);groups.get(e.booth).push(e)});
+ const outGroups=new Map();
+ outToday.forEach(e=>{if(!outGroups.has(e.booth))outGroups.set(e.booth,[]);outGroups.get(e.booth).push(e)});
+ const groupHtml=(map,label)=>[...map.entries()].map(([booth,list])=>{
+  const h=list[0];
+  return `<div class="ci-group"><h4 style="margin:14px 0 4px">${esc(booth)}${h.booth_no?' '+esc(h.booth_no):''} · Column ${esc(h.hall||'—')} — <span class="ci-count">${list.length}</span> ${label} · Lead: ${esc(h.lead)}</h4>
+  <button class="alt" onclick="openMsgToBooth('${esc(booth).replace(/'/g,"\\'")}')">💬 Message whole booth</button>
+  ${list.map(ciRow).join('')}</div>`}).join('');
+ return `<div class="card" style="margin:12px 0;border:2px solid #16a34a">
+ <h3>✅ Checked in now (${now.length} ${now.length===1?'person':'people'} · ${groups.size} ${groups.size===1?'booth':'booths'})</h3>
+ <p class="muted">Everyone currently checked into a booth today (${esc(cur.date)}), grouped by booth. Times are management-only — crew cards still show no times. Tap Message to write to that person, or message the whole booth.</p>
+ <label>Search checked-in crew</label>
+ <input id="ci-search" autocomplete="off" placeholder="Name, booth, position, column, or lead…" oninput="filterCheckedIn(this.value)">
+ <p class="muted">Showing <span id="ci-visible-total">${now.length}</span> checked in</p>
+ ${now.length?groupHtml(groups,'checked in'):'<p class="muted">Nobody is checked in yet today. Crew check in from their card when they arrive at their booth.</p>'}
+ ${outToday.length?`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;font-size:17px">👋 Checked out today (${outToday.length}) — tap to show</summary>
+  ${groupHtml(outGroups,'checked out')}</details>`:''}
+ </div>`;
+}
+function mgmtComposeBlock(){
+ const booths=boothsOn(cur.date);
+ if(!cur.msgBooth||!booths.some(h=>h.booth===cur.msgBooth))cur.msgBooth=booths[0]?.booth||'';
+ const people=cur.msgBooth?boothPeople(cur.date,cur.msgBooth):[];
+ const lead=people.find(r=>/lead/i.test(r.position));
+ const boothSel=`<label>Booth (${esc(cur.date)} — change Work day above for another date)</label>
+  <select id="mgmt-msg-booth" onchange="cur.msgBooth=this.value;render()">
+  ${booths.map(h=>`<option value="${esc(h.booth)}" ${h.booth===cur.msgBooth?'selected':''}>${esc(h.booth)} ${esc(h.booth_no||'')} · Column ${esc(h.hall||'—')}</option>`).join('')}</select>`;
+ let target='';
+ if(cur.msgMode==='person'){
+  const a=cur.msgPerson?personAssignment(cur.msgPerson,cur.date):null;
+  target=`<label>Search crew or lead by name</label>
+  <input id="mgmt-msg-name" autocomplete="off" placeholder="Start typing a name…" value="${esc(cur.msgQuery||cur.msgPerson||'')}" oninput="mgmtMsgSugg()" onfocus="mgmtMsgSugg()">
+  <div class="sugg" id="mgmt-msg-sugg"></div>
+  ${cur.msgPerson?`<p>Messaging: <b>${esc(cur.msgPerson)}</b>${a?` — ${esc(a.booth)} ${esc(a.booth_no||'')} · ${esc(a.position.replace(/^LAS - /,''))} on ${esc(cur.date)}`:` — no booth on ${esc(cur.date)}; message still shows on their card`}</p>`:''}
+  <p class="muted">Or pick by booth, then person:</p>${boothSel}
+  <label>Person at ${esc(cur.msgBooth||'booth')}</label>
+  <select id="mgmt-msg-person" onchange="if(this.value)pickMgmtPerson(this.value)">
+   <option value="">Choose a person…</option>
+   ${people.map(r=>`<option value="${esc(r._name)}" ${r._name===cur.msgPerson?'selected':''}>${esc(r._name)} — ${esc(r.position.replace(/^LAS - /,''))}</option>`).join('')}
+  </select>${people.length?'':'<p class="amber">No named crew at this booth this day yet.</p>'}`;
+ }else if(cur.msgMode==='lead'){
+  target=`${boothSel}<p>${lead?`Messaging lead only: <b>${esc(lead._name)}</b> — ${esc(lead.position.replace(/^LAS - /,''))}`:'<span class="amber">No named lead at this booth this day.</span>'}</p>`;
+ }else{
+  target=`${boothSel}<p>Messaging <b>whole booth crew (${people.length} ${people.length===1?'person':'people'})</b>${people.length?': '+esc(people.map(r=>r._name).join(', ')):' — no named crew this day yet.'}</p>`;
+ }
+ return `<div class="card" id="mgmt-compose" style="margin:12px 0;border:2px solid #2563eb"><h3>✉️ Message crew or lead</h3>
+ <p class="muted">Manager starts the message. It shows highlighted on their crew card, and they can reply in the site. In-site only — no phone numbers.</p>
+ <label>Who gets it?</label>
+ <select id="mgmt-msg-mode" onchange="cur.msgMode=this.value;render()">
+  <option value="person" ${cur.msgMode==='person'?'selected':''}>One person (crew or lead)</option>
+  <option value="lead" ${cur.msgMode==='lead'?'selected':''}>Booth lead only</option>
+  <option value="booth" ${cur.msgMode==='booth'?'selected':''}>Whole booth crew</option>
+ </select>
+ ${target}
+ <label>Message</label>
+ <textarea id="mgmt-msg-text" rows="3" placeholder="e.g. Please check in with management when you arrive" oninput="cur.msgDraft=this.value">${esc(cur.msgDraft||'')}</textarea>
+ <button class="good" style="width:100%;font-size:19px" onclick="sendMgmtMessage()">✉️ Send message</button>
+ </div>`;
+}
+function sendMgmtMessage(){
+ const text=(document.querySelector('#mgmt-msg-text')?.value||cur.msgDraft||'').trim();
+ if(!text)return alert('Write a message first.');
+ let recipients=[];
+ if(cur.msgMode==='person'){
+  const typed=(document.querySelector('#mgmt-msg-name')?.value||'').trim();
+  let name=cur.msgPerson||typed;
+  const exact=allNames().find(n=>n.toLowerCase()===name.toLowerCase());
+  if(exact)name=exact;
+  else{const m=nameMatches(name);
+   if(m.length===1)name=m[0];
+   else return alert(m.length?'Pick the exact person from the suggestions first.':'Pick a crew member or lead first — start typing their name.')}
+  const a=personAssignment(name,cur.date);
+  recipients=[{name,booth:a?a.booth:'',booth_no:a?a.booth_no:'',
+   position:a?a.position.replace(/^LAS - /,''):''}];
+ }else{
+  const booth=document.querySelector('#mgmt-msg-booth')?.value||cur.msgBooth;
+  const people=boothPeople(cur.date,booth);
+  const chosen=cur.msgMode==='lead'?people.filter(r=>/lead/i.test(r.position)).slice(0,1):people;
+  if(!chosen.length)return alert(cur.msgMode==='lead'
+   ?'No named lead at this booth this day — pick another booth or message one person by name.'
+   :'No named crew at this booth this day — pick another booth.');
+  recipients=chosen.map(r=>({name:r._name,booth:r.booth,booth_no:r.booth_no||'',
+   position:r.position.replace(/^LAS - /,'')}));
+ }
+ const groupId='g'+Date.now()+Math.random().toString(36).slice(2,7);
+ const audience=cur.msgMode==='booth'?'whole-booth-crew':cur.msgMode==='lead'?'booth-lead':'person';
+ [...recipients].reverse().forEach((r,j)=>{
+  S.msgs.unshift({id:'m'+Date.now()+j+Math.random().toString(36).slice(2,7),groupId,audience,
+   booth:r.booth,booth_no:r.booth_no,date:cur.date,from:'Management',position:'',
+   to:'crew',toName:r.name,toPosition:r.position,text,t:Date.now(),unread:true,readAt:null});
+ });
+ cur.msgDraft='';save();
+ alert(recipients.length===1
+  ?`Sent ✅ ${recipients[0].name} will see it highlighted on their crew card and can reply in the site.`
+  :`Sent ✅ ${recipients.length} people will see it highlighted on their crew cards and can reply in the site.`);
+ render();
+}
+function mgmtSentBlock(){
+ const sent=S.msgs.filter(m=>m.from==='Management');
+ if(!sent.length)return'';
+ return `<h3>✉️ Sent by management (${sent.length})</h3>`+sent.slice(0,25).map(m=>{
+  const replies=S.msgs.filter(x=>x.replyTo&&x.replyTo===m.id).length;
+  return `<p>${m.readAt?'<span class="green"><b>Read</b></span> '+new Date(m.readAt).toLocaleString():'<span class="amber"><b>Unread</b></span>'}
+  · To <b>${esc(m.toName||'—')}</b>${m.toPosition?' ('+esc(m.toPosition)+')':''}
+  ${m.booth?`· <b>${esc(m.booth)}</b>${m.booth_no?' '+esc(m.booth_no):''}`:''} · ${esc(m.date||'')}
+  ${m.audience==='whole-booth-crew'?'· whole booth crew':m.audience==='booth-lead'?'· lead only':''}
+  ${replies?`· <b>${replies} repl${replies===1?'y':'ies'}</b> in inbox`:''}
+  <span class="muted">${new Date(m.t).toLocaleString()}</span><br>${esc(m.text)}</p>`}).join('')
+  +(sent.length>25?`<p class="muted">Showing latest 25 of ${sent.length} sent messages.</p>`:'');
+}
+function mgmtReply(i){const m=S.msgs[i];if(!m)return;
+ const t=$('#reply-'+i).value.trim();if(!t)return alert('Write a reply first.');
+ S.msgs.unshift({id:'m'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth:m.booth,booth_no:m.booth_no||'',date:m.date,from:'Management',position:'',
+  to:'crew',toName:m.from,replyTo:m.id||i,text:t,t:Date.now(),unread:true,readAt:null});
+ save();alert('Reply sent ✅ '+m.from+' will see it on their card.');render()}
+function reqDone(i,st){const todays=S.requests.filter(r=>r.date===cur.date);todays[i].status=st;save();render()}
+function reqReplyToCrew(r,booth,boothNo,text){
+ S.msgs.unshift({id:'m'+Date.now()+Math.random().toString(36).slice(2,7),
+  booth:booth||r.currentBooth||'',booth_no:boothNo||r.currentBoothNo||'',date:r.date,
+  from:'Management',position:'',to:'crew',toName:r.name,text,t:Date.now(),unread:true,readAt:null});
+}
+function reqAssignSpot(i){
+ const todays=S.requests.filter(r=>r.date===cur.date),r=todays[i];if(!r||r.status!=='Pending')return;
+ const sel=$('#reqspot-'+i);if(!sel||sel.value==='')return alert('Pick a matching unfilled spot first.');
+ const rowIdx=Number(sel.value),row=rows[rowIdx];if(!row)return alert('That spot is no longer available.');
+ if(nameOf(row,rowIdx))return alert('That spot just got filled — pick another one.');
+ const note=($('#reqnote-'+i)?.value||'').trim();
+ S.assign[key(row.date,row.booth)+'|'+rowIdx]=r.name;
+ r.status='Assigned';r.assignedBooth=row.booth;r.assignedBoothNo=row.booth_no||'';
+ r.assignedPos=row.position.replace(/^LAS - /,'');r.assignedRow=rowIdx;r.mgmtNote=note;r.decidedAt=Date.now();
+ reqReplyToCrew(r,row.booth,row.booth_no,
+  `You're assigned to a new booth: ${row.booth} ${row.booth_no||''} (Column ${row.hall||'—'}) as ${r.assignedPos}. It is on your cards for ${r.date}.${note?' '+note:''}`);
+ notify('request',`✅ ${r.name} assigned to ${row.booth} (${r.assignedPos}) on ${r.date}`);
+ save();alert(`Assigned ✅ ${r.name} now has ${row.booth} on their cards for ${r.date}.`);render();
+}
+function reqAssignWholeCrew(i){
+ const todays=S.requests.filter(r=>r.date===cur.date),r=todays[i];
+ if(!r||r.status!=='Pending'||r.type!=='whole-crew')return;
+ const sel=$('#reqbooth-'+i);if(!sel||!sel.value)return alert('Pick a booth close to this crew size first.');
+ const booth=sel.value;
+ const spots=rows.map((row,j)=>({...row,_i:j,_name:nameOf(row,j)}))
+  .filter(row=>row.date===r.date&&row.booth===booth&&!row._name);
+ if(!spots.length)return alert('That booth has no unfilled spots left — pick another one.');
+ const crew=r.crew||[];
+ if(spots.length<crew.length&&!confirm(`${booth} has ${spots.length} unfilled spots for a crew of ${crew.length}. Assign the first ${spots.length} together and leave ${crew.length-spots.length} unassigned?`))return;
+ const note=($('#reqnote-'+i)?.value||'').trim();
+ const used=new Set(),assigned=[];
+ crew.forEach(c=>{
+  let spot=spots.find(s=>!used.has(s._i)&&posFamily(s.position)===posFamily(c.position))
+        ||spots.find(s=>!used.has(s._i));
+  if(!spot)return;
+  used.add(spot._i);
+  S.assign[key(spot.date,spot.booth)+'|'+spot._i]=c.name;
+  assigned.push({...c,assignedPos:spot.position.replace(/^LAS - /,''),rowIdx:spot._i});
+ });
+ const head=spots[0];
+ r.status='Assigned';r.assignedBooth=booth;r.assignedBoothNo=head.booth_no||'';
+ r.assignedPos=`whole crew (${assigned.length} of ${crew.length} assigned)`;
+ r.assignedCrew=assigned;r.mgmtNote=note;r.decidedAt=Date.now();
+ const left=crew.length-assigned.length;
+ reqReplyToCrew(r,booth,head.booth_no,
+  `Your whole crew is assigned to a new booth: ${booth} ${head.booth_no||''} (Column ${head.hall||'—'}) — ${assigned.length} of ${crew.length} assigned together${left?`, ${left} still need a spot`:''}. The new booth is on everyone's cards for ${r.date}.${note?' '+note:''}`);
+ assigned.filter(c=>c.name!==r.name).forEach(c=>{
+  S.msgs.unshift({id:'m'+Date.now()+Math.random().toString(36).slice(2,7),
+   booth,booth_no:head.booth_no||'',date:r.date,from:'Management',position:'',
+   to:'crew',toName:c.name,unread:true,readAt:null,
+   text:`Your whole crew is moving to a new booth: ${booth} ${head.booth_no||''} (Column ${head.hall||'—'}) as ${c.assignedPos}. It is on your cards for ${r.date}.${note?' '+note:''}`,
+   t:Date.now()});
+ });
+ notify('request',`✅ Whole crew from ${r.currentBooth} assigned together to ${booth} (${assigned.length} of ${crew.length}) on ${r.date}`);
+ save();alert(`Assigned ✅ ${assigned.length} of ${crew.length} crew now have ${booth} on their cards for ${r.date}.`);render();
+}
+function reqDecline(i){
+ const todays=S.requests.filter(r=>r.date===cur.date),r=todays[i];if(!r||r.status!=='Pending')return;
+ const note=($('#reqnote-'+i)?.value||'').trim();
+ r.status='Declined';r.mgmtNote=note;r.decidedAt=Date.now();
+ reqReplyToCrew(r,r.currentBooth,r.currentBoothNo,
+  `Your booth request was declined for ${r.date}.${note?' '+note:' Stay with your current assignment and check with your lead.'}`);
+ notify('request',`Booth request declined: ${r.name} (${r.pos}) on ${r.date}`);
+ save();alert('Declined — '+r.name+' will see the result on their card.');render();
+}
+/* ===== PM SIGN-OFF: submitted -> awaiting PM signature -> PM edits/signs -> finalized ===== */
+let curTicketIdx=null;
+function openMgmtTicket(id,idx){curTicketIdx=idx;cur.view='mgmtticket';render()}
+function ticketState(t){return (t.state==='finalized'||t.pm)?'finalized':'pending_pm'}
+function clientSigBlock(t,where){return `<div class="card" style="margin:8px 0"><p class="muted">${where}</p>
+ <p>Client Printed Name: <b>${esc(t.client)}</b> &nbsp; Date: <b>${esc(t.clientDate||new Date(t.t).toLocaleDateString())}</b></p>
+ <p>Client Signature:</p>${t.clientSig?`<img src="${t.clientSig}" style="background:#fff;border-radius:10px;max-width:100%">`:'<p class="muted">Client signature on file.</p>'}</div>`}
+function mgmtTicketView(){
+ if(!cur.mgmt){cur.view='home';return render()}
+ const t=S.tickets[curTicketIdx]; if(!t){cur.view='mgmt';return render()}
+ const fin=ticketState(t)==='finalized';
+ const F=(label,id,val)=>`<label>${label}</label><input id="${id}" value="${esc(val||'')}">`;
+ $('#app').innerHTML=`<button class="alt noprint" onclick="cur.view='mgmt';render()">← Back to management</button>
+ <div class="card"><h2>WORK TICKET — ${esc(t.booth)} · ${esc(t.date)} · ${esc(ticketLabel(t))}${t.purpose?' · '+esc(t.purpose):''}</h2>
+ <p class="muted">PDF filename on finalize: <b>${esc(t.pdfFilename||ticketPdfName(t))}</b> · Write-back appends below any earlier ticket for this booth today — never overwrites it.</p>
+ <p>${fin?'<span class="green"><b>✅ FINALIZED — PM signed. Locked; further changes only as admin corrections with history.</b></span>'
+        :'<span class="amber"><b>🟡 AWAITING PM SIGNATURE — not finalized. PM may edit/correct below, then sign to finalize.</b></span>'}</p>
+ <p><b>Lead:</b> ${esc(t.lead)} · <b>Submitted:</b> ${new Date(t.t).toLocaleString()}</p>
+ <h3>${fin?'Admin correction (history recorded)':'PM edit / correct ticket'}</h3>
+ ${F('Booth status (comma separated)','e_status',(t.status||[]).join(', '))}
+ ${F('Onsite additions','e_additions',t.additions)}
+ <label>What was accomplished</label><textarea id="e_acc" rows="3">${esc(t.acc||'')}</textarea>
+ <label>Need to return?</label><select id="e_ret"><option ${t.ret!=='Yes'?'selected':''}>No</option><option ${t.ret==='Yes'?'selected':''}>Yes</option></select>
+ ${F("What's left / why",'e_left',t.left)}${F('Delays / challenges','e_delay',t.delay)}
+ <label>Boom Lifts</label><div class="row"><input id="e_lifts_n" type="number" min="0" placeholder="Number of booms" value="${esc((t.lifts&&t.lifts.count)||'')}"><input id="e_lifts_h" type="number" min="0" step="0.5" placeholder="Hours used" value="${esc((t.lifts&&t.lifts.hours)||'')}"></div>
+ <label>Scissor Lift</label><div class="row"><input id="e_scissor_n" type="number" min="0" placeholder="Quantity" value="${esc((t.scissor&&t.scissor.count)||'')}"><input id="e_scissor_h" type="number" min="0" step="0.5" placeholder="Hours used" value="${esc((t.scissor&&t.scissor.hours)||'')}"></div>
+ <label>Forklift</label><div class="row"><input id="e_forklift_n" type="number" min="0" placeholder="Quantity" value="${esc((t.forklift&&t.forklift.count)||'')}"><input id="e_forklift_h" type="number" min="0" step="0.5" placeholder="Hours used" value="${esc((t.forklift&&t.forklift.hours)||'')}"></div>
+ ${F('Client printed name','e_client',t.client)}
+ <h3>Labor actuals</h3>
+ <table><tr><th>Position</th><th>Name</th><th>Worked</th><th>Start</th><th>End</th><th>Meal</th><th>Reason if not used</th></tr>
+ ${(t.actuals||[]).map((a,j)=>`<tr><td><input id="ea_pos${j}" value="${esc(a.position)}"></td>
+  <td><input id="ea_name${j}" value="${esc(a.name||'')}"></td>
+  <td><select id="ea_worked${j}"><option value="yes" ${a.worked?'selected':''}>Worked</option><option value="no" ${!a.worked?'selected':''}>Not used</option></select></td>
+  <td><input type="time" id="ea_start${j}" value="${esc(a.start||'')}"></td><td><input type="time" id="ea_end${j}" value="${esc(a.end||'')}"></td>
+  <td><input id="ea_meal${j}" value="${esc(a.meal||'')}"></td><td><input id="ea_reason${j}" value="${esc(a.reason||'')}"></td></tr>`).join('')}
+ </table>
+ ${(t.added||[]).length?`<p>Added positions: ${t.added.map(a=>esc(a.name)+' ('+esc(a.pos)+') — '+esc(a.reason)).join('; ')}</p>`:''}
+ ${t.photo?`<p><img src="${t.photo}" style="max-width:100%;border-radius:10px"></p>`:''}
+ ${clientSigBlock(t,'Page 2 — Labor Actuals client signature (same single signature)')}
+ <label>${fin?'Admin correction reason (required)':'Your name (PM making changes)'}</label><input id="e_by" placeholder="${fin?'Why is this correction needed?':'PM name'}">
+ <button class="warn noprint" onclick="saveTicketEdits()">${fin?'Save admin correction':'Save PM changes'}</button>
+ <h3>Client acceptance</h3>
+ ${clientSigBlock(t,'Page 1 — acceptance client signature (client signed once; shown on both pages)')}
+ <h3>PM sign-off</h3>
+ ${fin?`<p>PM Printed Name: <b>${esc(t.pm.name)}</b> · Date: <b>${esc(t.pm.date)}</b></p>
+   ${t.pm.sig?`<img src="${t.pm.sig}" style="background:#fff;border-radius:10px;max-width:100%">`:''}
+   <p class="muted">Finalized ${new Date(t.pm.t).toLocaleString()}. Final PDF is generated/saved from this finalized ticket.</p>`
+  :`<label>PM printed name (required)</label><input id="pm_name">
+   <label>PM signature — sign with finger (required)</label>
+   <canvas class="sig" id="pmsig" width="700" height="160"></canvas>
+   <button class="alt noprint" onclick="clearSig('#pmsig')">Clear signature</button>
+   <label>Date</label><input type="date" id="pm_date" value="${new Date().toISOString().slice(0,10)}">
+   <button class="good noprint" style="width:100%;font-size:20px" onclick="pmSign()">✍️ PM sign & finalize ticket</button>
+   <p class="muted">Signing finalizes the ticket and locks it. Save any PM changes above first.</p>`}
+ <h3>Edit history</h3>
+ ${(t.edits||[]).length?t.edits.map(e=>`<p>${e.admin?'<b>[ADMIN CORRECTION]</b> ':''}${new Date(e.t).toLocaleString()} — ${esc(e.by)}: ${esc(e.what)}</p>`).join(''):'<p class="muted">No edits yet.</p>'}
+ <button class="alt noprint" onclick="window.print()">🖨 Print ticket</button>
+ </div>`;
+ if(!fin)initSig('#pmsig');
+}
+function saveTicketEdits(){
+ const t=S.tickets[curTicketIdx],fin=ticketState(t)==='finalized';
+ const by=$('#e_by').value.trim();
+ if(fin&&!by)return alert('Admin corrections after finalization require a reason.');
+ if(!fin&&!by)return alert('Put your PM name so the edit history shows who made changes.');
+ const fields={status:$('#e_status').value.split(',').map(x=>x.trim()).filter(Boolean),
+  additions:$('#e_additions').value,acc:$('#e_acc').value,ret:$('#e_ret').value,left:$('#e_left').value,
+  delay:$('#e_delay').value,lifts:{count:$('#e_lifts_n').value,hours:$('#e_lifts_h').value},
+  scissor:{count:$('#e_scissor_n').value,hours:$('#e_scissor_h').value},
+  forklift:{count:$('#e_forklift_n').value,hours:$('#e_forklift_h').value},client:$('#e_client').value};
+ const changes=[];
+ for(const k in fields){const fmt=v=>Array.isArray(v)?v.join(', '):(v&&typeof v==='object'?JSON.stringify(v):(v||''));
+  const old=fmt(t[k]),nw=fmt(fields[k]);
+  if(old!==nw)changes.push(`${k}: "${old}" → "${nw}"`);t[k]=fields[k]}
+ (t.actuals||[]).forEach((a,j)=>{const na={position:$('#ea_pos'+j).value,name:$('#ea_name'+j).value,
+   worked:$('#ea_worked'+j).value==='yes',start:$('#ea_start'+j).value,end:$('#ea_end'+j).value,
+   meal:$('#ea_meal'+j).value,reason:$('#ea_reason'+j).value};
+  if(JSON.stringify(a)!==JSON.stringify(na))changes.push(`actuals row ${j+1} (${a.name||a.position}): ${JSON.stringify(a)} → ${JSON.stringify(na)}`);
+  t.actuals[j]=na});
+ if(!changes.length)return alert('No changes to save.');
+ t.edits=t.edits||[];t.edits.push({t:Date.now(),by:fin?'Admin correction — '+by:by,admin:fin,what:changes.join('; ')});
+ notify('ticket',`${fin?'Admin correction':'PM edit'} on ${t.booth} ticket by ${by}: ${changes.length} change(s)`);
+ save();alert(fin?'Admin correction saved with history ✅':'PM changes saved with history ✅ Ticket still awaiting PM signature.');render();
+}
+function pmSign(){
+ const t=S.tickets[curTicketIdx];
+ if(ticketState(t)==='finalized')return alert('Already finalized.');
+ const name=$('#pm_name').value.trim(),c=$('#pmsig');
+ if(!name)return alert('PM printed name is required.');
+ if(!c.dataset.drawn)return alert('PM signature is required — sign with a finger.');
+ t.pm={name,sig:c.toDataURL(),date:$('#pm_date').value||new Date().toLocaleDateString('en-US'),t:Date.now()};
+ t.state='finalized';t.pdfFilename=t.pdfFilename||ticketPdfName(t);
+ t.writeBack={mode:'append-below-previous-tickets-same-day',neverOverwriteEarlier:true,pdfFilename:t.pdfFilename};
+ t.edits=t.edits||[];t.edits.push({t:Date.now(),by:name,what:'PM signed — ticket FINALIZED (final PDF generated/saved from this version)'});
+ notify('ticket',`✅ ${t.booth} ${t.date} ${ticketLabel(t)} FINALIZED — PM signed by ${name} · PDF ${t.pdfFilename} · appends below earlier tickets today`);save();
+ alert(`${ticketLabel(t)} finalized ✅ PM signature saved. PDF: ${t.pdfFilename}. It appends below any earlier ticket for this booth today. Locked except admin corrections with history.`);render();
+}
+
+render();
+
+/* PWA: register service worker (push handler) + notification deep link.
+   ?view=mgmt still requires the management PIN via mgmtGate(). */
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(new URLSearchParams(location.search).get('view')==='mgmt'){setTimeout(()=>mgmtGate(),50)}
+</script></body></html>
