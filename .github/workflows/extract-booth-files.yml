@@ -1,0 +1,33 @@
+name: Extract booth files
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - crew-portal-site.zip
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract booth-files PDFs and commit
+        run: |
+          set -euo pipefail
+          test -f crew-portal-site.zip
+          rm -rf /tmp/unzip booth-files
+          mkdir -p /tmp/unzip
+          unzip -q crew-portal-site.zip -d /tmp/unzip
+          src=$(find /tmp/unzip -type d -name booth-files -print -quit)
+          test -n "$src"
+          cp -R "$src" booth-files
+          count=$(find booth-files -type f -iname '*.pdf' | wc -l)
+          echo "PDF count: $count"
+          find booth-files -type f | sort
+          test "$count" -gt 0
+          rm crew-portal-site.zip .github/workflows/extract-booth-files.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add booth-files rigging advance PDFs"
+          git push origin HEAD:main
