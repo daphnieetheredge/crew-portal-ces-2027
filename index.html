@@ -37,11 +37,11 @@ window.PM_DATA=[{"hall":"Hall G","type":"AV","booth":"Accessibility Hub-Eureka P
 </script>
 <script>
 /* ===== CONFIG — Richard/management: change PIN before live use ===== */
-const CONFIG={eventName:'CES 2027',managementPIN:'0410',workbookId:'1bcYZrknKQgzr-dFpB9bcmESpesW2GS_kdA_Bu2iqjGs',workbookName:'CES 2027 - Expo',workticketsFolderId:'1cthjdI7PtqMt_lZ2mOCG8-Z-e-3V4dJS',ticketPdfStorage:{driveRootFolder:'worktickets',subfolderBy:'booth',subfolderPattern:'worktickets/{Booth Name}/',createBoothSubfolderIfMissing:true,filenamePattern:'{Booth}_{YYYY-MM-DD}_Ticket-{N}.pdf',spreadsheetLink:'Work ticket PDF rich-text link points to the PDF inside the booth subfolder',samplePdfInRoot:'move to its booth subfolder at backend wiring/first real ticket'},writeBack:{trigger:'pm-finalize-only',draftsWrite:false,boothInfoNotes:'append-below-manual',pdfLinkText:'Work ticket PDF',dateColumnsWrap:true,pmWorkbookActuals:['Actual Name','Actual Time in','Actual Time out','Actual Break Total','Total Hours'],boothInfo:{progress:'BU',crewLead:'BV',timestamp:'BW',dateColumns:'BY:CT'},multipleTicketsPerBoothDay:{allowed:true,numbering:'Ticket N of M per booth+date',eachTicketSeparate:true,writeBack:'append-each-finalized-ticket-below-previous',neverOverwriteEarlierTicketSameDay:true,pdfFilenamePattern:'{Booth}_{YYYY-MM-DD}_Ticket-{N}.pdf',boothFinished:'lead marks finished for day OR all tickets that day finalized'},addedBoothDay:{trigger:'richard-confirm-in-management',action:'append-new-pm-workbook-rows',notesMark:'ADDED DAY',proposedNames:true,originalScheduledDaysUntouched:true,backendPipe:'pending-wiring'}},boothNotes:{"Ontario": "Client Provided Rotator", "Neopox": "LED Banner", "Lumakaas": "50 4k, FS,MP,HDMI", "Cosmon": "LED Banner", "City of Phoenix-1": "50, FS", "Web3": "(4) 40, (2) Audio packages, (2) mics", "PRECI-DIP": "(2) 40", "Hyundai Medical": "40, micca, fs", "Medview XR": "40\"  --in health hub", "3DLook": "55, FS", "City of Phoenix-2": "50, FS", "NEX Team": "LED Banner", "Lenovo - MR2003": "80, fs, hdmi, micca", "Frore": "60, fs", "WIFI Alliance": "55, fs", "Lenovo - MR2709": "55, fs, shelf, micca, hdmi", "Lenovo - MR2704": "55, fs, shelf, micca, hdmi", "Z-Wave": "(2) 50, fs, audio package", "Lenovo - MR2302": "(2) 65, fs, shelf, micca", "Lenovo - MR2305": "Audio package, 20 mics", "Pond": "ipad, stand, 55", "City of Phoenix": "50, FS"},push:{enabled:true,managementOnly:true,vapidPublicKey:'REPLACE_WITH_BACKEND_VAPID_PUBLIC_KEY',subscribeEndpoint:'',events:['new-message','assignment-request','whole-crew-request','booth-finished','ticket-awaiting-pm','overtime-alert','rigging-supervisor-request']}}; // Linked to REAL CES workbook 2026-12-24 per Richard. Writes ONLY on PM finalize; drafts/awaiting write nothing. Booth Info date notes append below manual notes, never replace. No phone numbers (privacy) - in-site messages only. Backend/write-back service still needs wiring for live multi-phone sync (see README).
+const CONFIG={eventName:'CES 2027',managementPIN:'0410',workbookId:'1bcYZrknKQgzr-dFpB9bcmESpesW2GS_kdA_Bu2iqjGs',workbookName:'CES 2027 - Expo',workticketsFolderId:'1cthjdI7PtqMt_lZ2mOCG8-Z-e-3V4dJS',ticketPdfStorage:{driveRootFolder:'worktickets',subfolderBy:'booth',subfolderPattern:'worktickets/{Booth Name}/',createBoothSubfolderIfMissing:true,filenamePattern:'{Booth}_{YYYY-MM-DD}_Ticket-{N}.pdf',spreadsheetLink:'Work ticket PDF rich-text link points to the PDF inside the booth subfolder',samplePdfInRoot:'move to its booth subfolder at backend wiring/first real ticket'},writeBack:{trigger:'pm-finalize-only',draftsWrite:false,boothInfoNotes:'append-below-manual',pdfLinkText:'Work ticket PDF',dateColumnsWrap:true,pmWorkbookActuals:['Actual Name','Actual Time in','Actual Time out','Actual Break Total','Total Hours'],boothInfo:{progress:'BU',crewLead:'BV',timestamp:'BW',dateColumns:'BY:CT'},multipleTicketsPerBoothDay:{allowed:true,numbering:'Ticket N of M per booth+date',eachTicketSeparate:true,writeBack:'append-each-finalized-ticket-below-previous',neverOverwriteEarlierTicketSameDay:true,pdfFilenamePattern:'{Booth}_{YYYY-MM-DD}_Ticket-{N}.pdf',boothFinished:'lead marks finished for day OR all tickets that day finalized'},addedBoothDay:{trigger:'richard-confirm-in-management',action:'append-new-pm-workbook-rows',notesMark:'ADDED DAY',proposedNames:true,originalScheduledDaysUntouched:true,backendPipe:'pending-wiring'}},boothNotes:{"Ontario": "Client Provided Rotator", "Neopox": "LED Banner", "Lumakaas": "50 4k, FS,MP,HDMI", "Cosmon": "LED Banner", "City of Phoenix-1": "50, FS", "Web3": "(4) 40, (2) Audio packages, (2) mics", "PRECI-DIP": "(2) 40", "Hyundai Medical": "40, micca, fs", "Medview XR": "40\"  --in health hub", "3DLook": "55, FS", "City of Phoenix-2": "50, FS", "NEX Team": "LED Banner", "Lenovo - MR2003": "80, fs, hdmi, micca", "Frore": "60, fs", "WIFI Alliance": "55, fs", "Lenovo - MR2709": "55, fs, shelf, micca, hdmi", "Lenovo - MR2704": "55, fs, shelf, micca, hdmi", "Z-Wave": "(2) 50, fs, audio package", "Lenovo - MR2302": "(2) 65, fs, shelf, micca", "Lenovo - MR2305": "Audio package, 20 mics", "Pond": "ipad, stand, 55", "City of Phoenix": "50, FS"},push:{enabled:true,managementOnly:true,vapidPublicKey:'REPLACE_WITH_BACKEND_VAPID_PUBLIC_KEY',subscribeEndpoint:'',events:['new-message','assignment-request','whole-crew-request','booth-finished','ticket-awaiting-pm','overtime-alert']}}; // Linked to REAL CES workbook 2026-12-24 per Richard. Writes ONLY on PM finalize; drafts/awaiting write nothing. Booth Info date notes append below manual notes, never replace. No phone numbers (privacy) - in-site messages only. Backend/write-back service still needs wiring for live multi-phone sync (see README).
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rows=window.PM_DATA||[];
 let S=JSON.parse(localStorage.getItem('cp_official_v1')||'{}');
-S=Object.assign({assign:{},attend:{},check:{},msgs:[],tickets:[],finished:{},requests:[],packages:{},gearReq:{},missing:[],waiting:[],notifs:[],files:{},earlyBooths:[],supRequests:[],riggingSupervisors:[],supChecks:[],pmChecks:[],pmNames:[],feedback:[],pushSub:null,pushOn:false},S);
+S=Object.assign({assign:{},attend:{},check:{},msgs:[],tickets:[],finished:{},requests:[],packages:{},gearReq:{},missing:[],waiting:[],notifs:[],files:{},earlyBooths:[],feedback:[],pushSub:null,pushOn:false},S);
 const save=()=>localStorage.setItem('cp_official_v1',JSON.stringify(S));
 /* Manual ADDED booth days (Richard adds in management): stored in S.earlyBooths for compatibility,
    materialized into rows so crew card / lead view / ticket / cage / lists all work.
@@ -133,9 +133,6 @@ function lookup(keep){
   <button class="warn" ${!ck.in||ck.out?'disabled':''} onclick="checkIn('${esc(r.booth)}',false)">👋 Check out</button></div>
   <button class="alt" style="width:100%" onclick="newBoothForm(${idx})">🙋 Request a new booth</button>
   <div id="newbooth-${idx}"></div>
-  <button class="warn" style="width:100%;font-size:19px" onclick="supFormCrew(${idx})">🦺 Request rigging supervisor</button>
-  <div id="sup-${idx}"></div>
-  ${supStatusBlock(r.booth)}
   ${feedbackButton('crew'+idx,isLead?'lead':'crew',r.booth)}
   ${isLead?`<p class="green"><b>You're the lead for ${esc(r.booth)} — no PIN needed.</b></p>
    <button style="width:100%" onclick="openBooth('${esc(r.booth)}')">👥 See my crew / lead view</button>
@@ -387,11 +384,7 @@ function boothView(){
  ${missingListHtml(b,cur.date,'lead')}
  <div class="row"><button class="warn" onclick="needGear('${esc(b)}')">🚚 We need our gear delivered</button>
  <button class="bad" onclick="missingGear('${esc(b)}')">🧩 Missing gear</button></div>
- <button class="warn" style="width:100%;font-size:19px" onclick="supFormLead()">🦺 Request rigging supervisor</button>
- <div id="sup-lead"></div>
- ${supStatusBlock(b)}
  ${feedbackButton('lead','lead',b)}
- ${cur.mgmt?supCheckBoothBlock(b,cur.date)+pmCheckBoothBlock(b,cur.date):''}
  <h3>We're waiting on…</h3><div>${['Client','Gear','Power','Carpet','Other booth'].map(w=>`<button class="alt" onclick="waitingOn('${esc(b)}','${w}')">${w}</button>`).join('')}</div>
  <table><tr><th>Position</th><th>Name</th><th>Present?</th><th></th></tr>
  ${list.map(r=>{const k=key(cur.date,b)+'|'+r._name,ck=S.check[k]||{},att=S.attend[k]||(ck.in?'Present':'');
@@ -711,15 +704,14 @@ function clearCounts(d){
  return{
   checkins:prefixed(S.check)+prefixed(S.attend),
   messages:(S.msgs||[]).filter(m=>m.date===d).length,
-  requests:(S.requests||[]).filter(r=>r.date===d).length+(S.supRequests||[]).filter(r=>r.date===d).length+(S.missing||[]).filter(m=>m.date===d).length+(S.waiting||[]).filter(m=>m.date===d).length,
-  checks:(S.supChecks||[]).filter(c=>c.date===d).length+(S.pmChecks||[]).filter(c=>c.date===d).length,
+  requests:(S.requests||[]).filter(r=>r.date===d).length+(S.missing||[]).filter(m=>m.date===d).length+(S.waiting||[]).filter(m=>m.date===d).length,
   tickets:(S.tickets||[]).filter(t=>t.date===d).length+prefixed(S.finished)
  };
 }
 function clearDayData(kind){
  if(!requireMgmt())return;
  const d=cur.date,prefix=d+'|',counts=clearCounts(d);
- const labels={checkins:'check-ins / attendance',messages:'messages',requests:'requests (assignment + rigging supervisor + missing gear/waiting-on)',checks:'rigging supervisor + PM checks',tickets:'work tickets + finished marks'};
+ const labels={checkins:'check-ins / attendance',messages:'messages',requests:'requests (assignment + missing gear/waiting-on)',tickets:'work tickets + finished marks'};
  if(!counts[kind]){alert(`No ${labels[kind]} saved for ${d} on this device.`);return}
  if(!confirm(`Clear ${counts[kind]} ${labels[kind]} for ${d}?\n\nWork day shown above is ${d} — change it first if you meant another day.\nThis only clears data on this device until backend sync is wired. This cannot be undone.`))return;
  if(kind==='checkins'){
@@ -728,12 +720,8 @@ function clearDayData(kind){
   S.msgs=(S.msgs||[]).filter(m=>m.date!==d);
  }else if(kind==='requests'){
   S.requests=(S.requests||[]).filter(r=>r.date!==d);
-  S.supRequests=(S.supRequests||[]).filter(r=>r.date!==d);
   S.missing=(S.missing||[]).filter(m=>m.date!==d);
   S.waiting=(S.waiting||[]).filter(m=>m.date!==d);
- }else if(kind==='checks'){
-  S.supChecks=(S.supChecks||[]).filter(c=>c.date!==d);
-  S.pmChecks=(S.pmChecks||[]).filter(c=>c.date!==d);
  }else if(kind==='tickets'){
   S.tickets=(S.tickets||[]).filter(t=>t.date!==d);
   Object.keys(S.finished||{}).filter(k=>k.startsWith(prefix)).forEach(k=>delete S.finished[k]);
@@ -743,12 +731,12 @@ function clearDayData(kind){
 }
 function fullResetSiteData(){
  if(!requireMgmt())return;
- if(!confirm('FULL RESET — clear ALL site data on this device?\n\nThis removes check-ins, messages, requests, checks, tickets, cage packages, assignments made in the site, added booth days, supervisor/PM name lists, notifications, and alert settings saved on this phone/browser.\n\nIt does not change the PM Workbook or other phones. Until backend sync is wired, test data lives on the device that created it.\n\nThis cannot be undone.'))return;
+ if(!confirm('FULL RESET — clear ALL site data on this device?\n\nThis removes check-ins, messages, requests, checks, tickets, cage packages, assignments made in the site, added booth days, notifications, and alert settings saved on this phone/browser.\n\nIt does not change the PM Workbook or other phones. Until backend sync is wired, test data lives on the device that created it.\n\nThis cannot be undone.'))return;
  const typed=prompt('Type RESET to confirm full reset of site data on this device:');
  if(typed!=='RESET'){alert('Full reset cancelled — nothing was cleared.');return}
  localStorage.removeItem('cp_official_v1');
  localStorage.removeItem('cp_cage_name');
- S={assign:{},attend:{},check:{},msgs:[],tickets:[],finished:{},requests:[],packages:{},gearReq:{},missing:[],waiting:[],notifs:[],files:{},earlyBooths:[],supRequests:[],riggingSupervisors:[],supChecks:[],pmChecks:[],pmNames:[],pushSub:null,pushOn:false};
+ S={assign:{},attend:{},check:{},msgs:[],tickets:[],finished:{},requests:[],packages:{},gearReq:{},missing:[],waiting:[],notifs:[],files:{},earlyBooths:[],pushSub:null,pushOn:false};
  for(let i=rows.length-1;i>=0;i--)if(rows[i].early)rows.splice(i,1);
  rebuildDates();
  if(!dates.includes(cur.date))cur.date=dates.includes(today)?today:(dates.find(d=>new Date(d)>=new Date(today))||dates[0]);
@@ -771,8 +759,7 @@ function clearTestDataBlock(){
  :'<p class="muted">No booth packages have claim/built/delivered work saved on this device.</p>'}
  <h4>Clear selected day (${esc(d)}) only</h4>
  <div class="row">${btn('checkins','check-ins')}${btn('messages','messages')}</div>
- <div class="row">${btn('requests','requests')}${btn('checks','supervisor + PM checks')}</div>
- <div class="row">${btn('tickets','tickets + finished marks')}</div>
+ <div class="row">${btn('requests','requests')}${btn('tickets','tickets + finished marks')}</div>
  <h4>Full reset</h4>
  <p class="muted">Clears everything saved by this site on this device, including added booth days and name lists. Does not change the PM Workbook.</p>
  <button class="bad" style="width:100%" onclick="fullResetSiteData()">⚠️ Full reset site data on this device</button>
@@ -973,46 +960,29 @@ function renderBoothList(){
    Crew dates: <b>${esc(b.first)}</b>${b.last!==b.first?' → <b>'+esc(b.last)+'</b>':''} (${b.dates.length} day${b.dates.length>1?'s':''})${b.earlyDates&&b.earlyDates.length?' · <span class="amber"><b>ADDED DAY: '+esc(b.earlyDates.join(', '))+'</b></span>':''}<br>
    Total positions: <b>${b.total}</b> · Lead${b.leads.length>1?'s':''}: <b>${b.leads.length?esc(b.leads.join(', ')):'—'}</b><br>
    Status: <span class="${b.status.cls}"><b>${b.status.label}</b></span>${b.status.detail?' <span class="muted">('+esc(b.status.detail)+')</span>':''}<br>
-   🦺 Rigging supervisor check: <b>${esc(supCheckSummary(b.booth))}</b><br>
-   📋 PM check: <b>${esc(pmCheckSummary(b.booth))}</b></p>
+</p>
    <div class="row"><select id="bd${i}">${b.dates.map(d=>`<option ${d===cur.date?'selected':''}>${d}</option>`).join('')}</select>
    <button onclick="openBoothIdx(${i},'bd${i}')">Open lead view</button></div>
-   <div class="row"><button class="warn" onclick="supCheckFormWhole(${i})">🦺 Rigging supervisor check</button>
-   <button onclick="pmCheckFormWhole(${i})">📋 PM check</button></div>
-   <div id="supcheck-whole-${i}"></div><div id="pmcheck-whole-${i}"></div>
   </div>`).join('')||'<p class="muted">No booths match that search.</p>');
  }else{
   let list=boothsOn(cur.date).filter(match)
    .sort((a,b)=>a.booth.localeCompare(b.booth));
   _boothList=list;
-  const _allToday=boothsOn(cur.date),_checkedToday=_allToday.filter(h=>supChecksFor(h.booth,cur.date).length).length;
   el.innerHTML=`<p class="muted">${list.length} booth${list.length===1?'':'s'} working on ${cur.date}${q?' matching “'+esc(cur.boothQuery)+'”':''}. Tap a booth to open its lead view for this day.</p>
-  <p>🦺 Rigging supervisor checks today: <b>${_checkedToday} of ${_allToday.length} booths checked</b> · <b>${_allToday.length-_checkedToday} not checked</b><br>
-  📋 PM checks today: <b>${_allToday.filter(h=>pmChecksFor(h.booth,cur.date).length).length} of ${_allToday.length} booths checked</b> · <b>${_allToday.filter(h=>!pmChecksFor(h.booth,cur.date).length).length} not checked</b>
-  <span class="muted">(management only — not on work tickets)</span></p>`+
+`+
   (list.map((h,i)=>{const rs=rows.map((r,j)=>({...r,_name:nameOf(r,j)}))
      .filter(r=>r.date===cur.date&&r.booth===h.booth);
     const filled=rs.filter(r=>r._name).length,unfilled=rs.length-filled;
     const leads=[...new Set(rs.filter(r=>/lead/i.test(r.position)&&r._name).map(r=>r._name))];
     const st=dailyBoothStatus(h.booth);
-    const supOpen=openSupRequests(h.booth,cur.date);
-    return `<div class="card" style="margin:8px 0${supOpen.length?';border:2px solid #f59e0b':''}">
+    return `<div class="card" style="margin:8px 0">
    <div class="big" style="font-size:21px;cursor:pointer" onclick="openBoothIdx(${i})">${esc(h.booth)}${h.early?' <span class="pill" style="background:#d97706;color:#fff">ADDED DAY</span>':''}</div>
    <p>Booth # <b>${esc(h.booth_no)}</b> · Column <b>${esc(h.hall||'—')}</b> · Order ${esc(h.order||'—')}<br>
    Lead: <b>${leads.length?esc(leads.join(', ')):'—'}</b><br>
    Positions: <b>${filled} of ${rs.length} filled</b>${unfilled?' · <span class="red"><b>'+unfilled+' unfilled</b></span>':' · <span class="green">all filled</span>'}<br>
    Gear: <b>${gearStatus(cur.date,h.booth)}</b><br>
    Tickets: <b>${esc(ticketSummary(h.booth,cur.date).text)}</b><br>
-   ${supOpen.length?`<span class="amber"><b>🦺 ${supOpen.length} open rigging supervisor request${supOpen.length>1?'s':''}</b></span> — ${supOpen.map(x=>esc(x.reason)+' ('+esc(x.urgency)+', '+supStatusLabel(x)+')').join('; ')}<br>`:''}
-   🦺 Rigging supervisor check: ${supChecksFor(h.booth,cur.date).length?'<span class="green"><b>'+esc(supCheckLabel(h.booth,cur.date))+'</b></span>':'<span class="amber"><b>⚠️ Not checked</b></span>'}<br>
-   📋 PM check: ${pmChecksFor(h.booth,cur.date).length?'<span class="green"><b>'+esc(pmCheckLabel(h.booth,cur.date))+'</b></span>':'<span class="amber"><b>⚠️ Not checked</b></span>'}<br>
-   ${(()=>{const a=supChecksFor(h.booth,cur.date),b=pmChecksFor(h.booth,cur.date);let o='';
-     if(a.length&&a[a.length-1].note)o+='<span class="muted">🦺 Supervisor note: '+esc(a[a.length-1].note)+'</span><br>';
-     if(b.length&&b[b.length-1].note)o+='<span class="muted">📋 PM note: '+esc(b[b.length-1].note)+'</span><br>';return o})()}
    Status: <span class="${st.cls}"><b>${st.label}</b></span></p>
-   <div class="row"><button class="warn" onclick="supCheckFormDaily(${i})">🦺 Rigging supervisor check</button>
-   <button onclick="pmCheckFormDaily(${i})">📋 PM check</button></div>
-   <div id="supcheck-daily-${i}"></div><div id="pmcheck-daily-${i}"></div>
    <button onclick="openBoothIdx(${i})">Open lead view — ${cur.date}</button>
   </div>`}).join('')||'<p class="muted">No booths match that search on this day.</p>');
  }
@@ -1185,350 +1155,16 @@ function pushCard(){
  const keyNote=vapidKeyReady()?'':'<p class="muted">Backend VAPID keys still to be wired (free) — permission can be granted now, pushes start once keys + send service are in. See README.</p>';
  return `<h3>📲 Message alerts on this phone (management only)</h3>
  <p id="push-status" class="muted">Checking alert status…</p>${iosNote}${keyNote}
- <p class="muted">Alerts: new crew/lead message, assignment &amp; whole-crew requests, booth finished, ticket awaiting PM signature, over-time, and 🦺 rigging supervisor requests (booth they need to go to). Rigging supervisors turn alerts on here behind the PIN. Crew and leads never get push.</p>
+ <p class="muted">Alerts: new crew/lead message, assignment &amp; whole-crew requests, booth finished, ticket awaiting PM signature, and over-time. Crew and leads never get push.</p>
  <button class="good" onclick="pushTurnOn()">📲 Turn on message alerts on this phone</button>
  <button class="alt" onclick="pushTurnOff()">Turn off</button>`;
 }
 function refreshPushStatus(){const el=document.querySelector('#push-status');if(!el)return;
  pushStatus().then(s=>{el.textContent=s.msg;el.className=s.on?'green':'muted'})}
 
-/* ===== RIGGING SUPERVISOR REQUESTS (Richard 2026-12-24) =====
-   Lead/crew tap "Request rigging supervisor" -> management inbox + dedicated
-   Rigging Supervisor queue. Supervisors on the management list who turned on
-   alerts behind the PIN get push event 'rigging-supervisor-request' (backend
-   send wiring same as other push events) naming the booth to go to.
-   Claim = "I'm on my way" (name stamps), then Arrived, then Done.
-   Crew/lead card shows requested -> supervisor on way -> done. No phones. */
-function supRequestsFor(booth,date){return (S.supRequests||[]).filter(r=>r.date===date&&(!booth||r.booth===booth))}
-function openSupRequests(booth,date){return supRequestsFor(booth,date).filter(r=>r.status!=='done')}
-function supStatusLabel(r){return r.status==='done'?'done ✅':r.status==='arrived'?'supervisor arrived 🦺':r.status==='onway'?('supervisor on way 🚶 '+(r.claimedBy||'')):'requested — waiting for supervisor ⏳'}
-function supStatusBlock(booth){
- const list=supRequestsFor(booth,cur.date);
- if(!list.length)return'';
- return `<h3>🦺 Rigging supervisor</h3>`+list.map(r=>
-  `<p>${r.status==='done'?'<span class="green">':r.status==='requested'?'<span class="amber">':'<span class="green">'}<b>${esc(supStatusLabel(r))}</b></span>
-   — ${esc(r.reason)}${r.urgency==='Urgent'?' · <span class="red"><b>URGENT</b></span>':''} · asked by ${esc(r.requester)}${r.note?'<br>Note: '+esc(r.note):''}</p>`).join('');
-}
-function boothLeadName(b){const r=rows.map((x,i)=>({...x,_name:nameOf(x,i)}))
- .find(x=>x.date===cur.date&&x.booth===b&&/lead/i.test(x.position)&&x._name);return r?r._name:''}
-function renderSupForm(elId,ctx){
- window._supCtx=ctx;
- const el=document.getElementById(elId);if(!el)return;
- el.innerHTML=`<h3>🦺 Request rigging supervisor</h3>
- <p>A rigging supervisor will be notified to come to this booth.</p>
- <label>Booth</label><input value="${esc(ctx.booth)} ${esc(ctx.booth_no||'')} · Column ${esc(ctx.hall||'—')}" readonly>
- <label>Lead</label><input value="${esc(ctx.lead||'—')}" readonly>
- <label>Requested by</label><input value="${esc(cur.name)}" readonly>
- <label>Reason</label><select id="sup-reason">${['Rigging question','Safety check','Gear issue','Client change','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
- <label>Urgency</label><select id="sup-urgency"><option>Normal</option><option>Urgent</option></select>
- <label>Note (optional)</label><textarea id="sup-note" rows="2" placeholder="What do you need the supervisor for?"></textarea>
- <button class="warn" style="width:100%;font-size:18px" onclick="sendSupReq()">🦺 Send — notify rigging supervisors</button>`;
-}
-function supFormCrew(idx){const r=curRows[idx];if(!r)return;
- renderSupForm('sup-'+idx,{booth:r.booth,booth_no:r.booth_no||'',hall:r.hall||'',
-  lead:boothLeadName(r.booth),position:r.position.replace(/^LAS - /,'')})}
-function supFormLead(){const b=cur.booth;const head=boothRows(cur.date,b)[0]||{};
- renderSupForm('sup-lead',{booth:b,booth_no:head.booth_no||'',hall:head.hall||'',
-  lead:boothLeadName(b)||cur.name,position:'Lead'})}
-function sendSupReq(){const ctx=window._supCtx;if(!ctx)return;
- const req={id:'sup'+Date.now()+Math.random().toString(36).slice(2,7),
-  booth:ctx.booth,booth_no:ctx.booth_no||'',hall:ctx.hall||'',date:cur.date,
-  requester:cur.name,position:ctx.position||'',lead:ctx.lead||'',
-  reason:$('#sup-reason').value,urgency:$('#sup-urgency').value,
-  note:$('#sup-note').value.trim(),status:'requested',claimedBy:'',t:Date.now()};
- S.supRequests=S.supRequests||[];S.supRequests.unshift(req);
- notify('rigging-supervisor',`🦺 RIGGING SUPERVISOR needed at ${req.booth} ${req.booth_no} · Column ${req.hall||'—'} (${req.date}) — ${req.reason}${req.urgency==='Urgent'?' · URGENT':''} · asked by ${req.requester}${req.lead?' · lead '+req.lead:''}${req.note?' — '+req.note:''}`);
- save();alert(`Sent ✅ Rigging supervisors are notified to go to ${req.booth} ${req.booth_no} · Column ${req.hall||'—'}. Watch your card for "supervisor on way".`);render()}
-function supMsgToRequester(r,text){
- S.msgs.unshift({id:'m'+Date.now()+Math.random().toString(36).slice(2,7),
-  booth:r.booth,booth_no:r.booth_no||'',date:r.date,from:'Management',position:'',
-  to:'crew',toName:r.requester,text,t:Date.now()});
-}
-function supFind(id){return (S.supRequests||[]).find(r=>r.id===id)}
-function supClaim(id){const r=supFind(id);if(!r||r.status==='done')return;
- const name=(document.getElementById('supclaim-'+id)?.value||'').trim();
- if(!name)return alert('Put the supervisor name in first (pick from the list or type it).');
- r.status='onway';r.claimedBy=name;r.claimedAt=Date.now();
- if(!(S.riggingSupervisors||[]).some(n=>n.toLowerCase()===name.toLowerCase())){
-  S.riggingSupervisors=S.riggingSupervisors||[];S.riggingSupervisors.push(name)}
- supMsgToRequester(r,`🦺 Rigging supervisor ${name} is on the way to ${r.booth} ${r.booth_no||''} · Column ${r.hall||'—'}.`);
- notify('rigging-supervisor',`🚶 ${name} is on the way to ${r.booth} ${r.booth_no} · Column ${r.hall||'—'} (rigging supervisor request, ${r.date})`);
- save();render()}
-function supArrived(id){const r=supFind(id);if(!r||r.status==='done')return;
- r.status='arrived';r.arrivedAt=Date.now();
- supMsgToRequester(r,`🦺 Rigging supervisor ${r.claimedBy||''} has arrived at ${r.booth}.`);
- notify('rigging-supervisor',`🦺 Supervisor ${r.claimedBy||''} arrived at ${r.booth} ${r.booth_no} (${r.date})`);
- save();render()}
-function supDone(id){const r=supFind(id);if(!r||r.status==='done')return;
- if(r.status==='requested'){const name=(document.getElementById('supclaim-'+id)?.value||'').trim();
-  if(name)r.claimedBy=name}
- r.status='done';r.doneAt=Date.now();r.doneBy=r.claimedBy||'Management';
- supMsgToRequester(r,`✅ Rigging supervisor request at ${r.booth} is done${r.doneBy?' — '+r.doneBy:''}.`);
- notify('rigging-supervisor',`✅ Rigging supervisor request done at ${r.booth} ${r.booth_no} by ${r.doneBy} (${r.date})`);
- save();render()}
-function supAddSupervisor(){const name=($('#sup-new-name')?.value||'').trim();
- if(!name)return alert('Type the supervisor name first.');
- S.riggingSupervisors=S.riggingSupervisors||[];
- if(S.riggingSupervisors.some(n=>n.toLowerCase()===name.toLowerCase()))return alert(name+' is already on the list.');
- S.riggingSupervisors.push(name);save();render()}
-function supRemoveSupervisor(i){(S.riggingSupervisors||[]).splice(i,1);save();render()}
-function supQueueBlock(){
- const list=supRequestsFor(null,cur.date).slice().sort((a,b)=>
-  (a.status==='done')-(b.status==='done')
-  ||(b.urgency==='Urgent')-(a.urgency==='Urgent')
-  ||b.t-a.t);
- const open=list.filter(r=>r.status!=='done').length;
- const sups=S.riggingSupervisors||[];
- return `<h3>🦺 Rigging Supervisor queue (${open} open)</h3>
- <p class="muted">Booths asking for a rigging supervisor, urgent first. Claim it so the booth knows you're on your way. Supervisors: turn on alerts above (behind PIN) to get pushed the booth you need to go to.</p>
- ${list.map(r=>`<div class="card" style="margin:8px 0${r.status!=='done'&&r.urgency==='Urgent'?';border:2px solid #dc2626':r.status!=='done'?';border:2px solid #f59e0b':''}">
-  <p><span class="big" style="font-size:21px">🦺 ${esc(r.booth)}</span> <b>${esc(r.booth_no||'')}</b> · Column <b>${esc(r.hall||'—')}</b> · ${esc(r.date)}<br>
-  <b>${esc(r.reason)}</b>${r.urgency==='Urgent'?' · <span class="red"><b>URGENT</b></span>':' · Normal'} · asked by <b>${esc(r.requester)}</b>${r.position?' ('+esc(r.position)+')':''}${r.lead?' · Lead: '+esc(r.lead):''}
-  ${r.note?'<br>Note: '+esc(r.note):''}<br>
-  Status: <b>${esc(supStatusLabel(r))}</b> <span class="muted">${new Date(r.t).toLocaleTimeString()}</span></p>
-  ${r.status!=='done'?`<label>Supervisor name</label>
-  <input id="supclaim-${r.id}" list="sup-list" placeholder="Your name" value="${esc(r.claimedBy||'')}">
-  <div class="row">
-   ${r.status==='requested'?`<button class="good" onclick="supClaim('${r.id}')">🚶 I'm on my way</button>`:''}
-   ${r.status==='onway'?`<button class="warn" onclick="supArrived('${r.id}')">🦺 Arrived</button>`:''}
-   <button class="alt" onclick="supDone('${r.id}')">✅ Done</button>
-  </div>`:''}
- </div>`).join('')||'<p class="muted">No rigging supervisor requests today.</p>'}
- <datalist id="sup-list">${sups.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- <h3>Rigging supervisors list</h3>
- ${sups.length?sups.map((n,i)=>`<p><span class="pill">🦺 ${esc(n)}</span> <button class="bad" onclick="supRemoveSupervisor(${i})">Remove</button></p>`).join('')
-  :'<p class="muted">No supervisors on the list yet. Add them here; each one turns on alerts on their phone (behind PIN, above) to get pushed requests.</p>'}
- <div class="row"><input id="sup-new-name" placeholder="Supervisor full name">
- <button onclick="supAddSupervisor()">➕ Add supervisor</button></div>`;
-}
-
-
-/* ===== RIGGING SUPERVISOR CHECKS — MANAGEMENT SIDE ONLY (Richard 2026-12-24) =====
-   Each booth/day gets a supervisor check button in management (Daily list,
-   Whole Show list, management booth view, management home log). Supervisor
-   enters/selects their name, optional note, confirms complete w/ timestamp.
-   Multiple checks per booth/day allowed (initial/final/other), each logged.
-   NOT on crew card, NOT in lead view unless in management, NOT on work
-   ticket form/PDF — separate booth log. No phones. */
-function supChecksFor(booth,date){return (S.supChecks||[]).filter(c=>(!booth||c.booth===booth)&&(!date||c.date===date))
- .slice().sort((a,b)=>a.t-b.t)}
-function supCheckLabel(booth,date){const list=supChecksFor(booth,date);
- if(!list.length)return'Not checked';
- const last=list[list.length-1];
- return'Checked by '+last.name+' '+new Date(last.t).toLocaleTimeString()+(list.length>1?' · '+list.length+' checks':'')}
-function supCheckSummary(booth){const list=supChecksFor(booth,null);
- if(!list.length)return'Not checked yet';
- const last=list[list.length-1];
- return list.length+' check'+(list.length>1?'s':'')+' · last by '+last.name+' '+last.date+' '+new Date(last.t).toLocaleTimeString()}
-function supCheckForm(elId,booth,date){
- window._supCheckCtx={booth,date,elId};
- const head=boothRows(date,booth)[0]||boothTemplate(booth)||{};
- const open=openSupRequests(booth,date);
- const sups=S.riggingSupervisors||[];
- const el=document.getElementById(elId);if(!el)return;
- el.innerHTML=`<div class="card" style="margin:8px 0;border:2px solid #d97706">
- <h3>🦺 Rigging supervisor check — ${esc(booth)}</h3>
- <p class="muted">Booth # ${esc(head.booth_no||'—')} · Column ${esc(head.hall||'—')} · ${esc(date)}<br>
- Management side only. This check is <b>not</b> on the work ticket.</p>
- <p>Current status: <b>${esc(supCheckLabel(booth,date))}</b></p>
- <label>Check type</label><select id="supcheck-kind">
-  <option>Initial check</option><option>Final check</option><option>Other check</option></select>
- <label>Rigging supervisor name</label>
- <input id="supcheck-name" list="supcheck-list" placeholder="Pick from list or type your name" autocomplete="off">
- <datalist id="supcheck-list">${sups.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- <label>📝 Write notes</label><textarea id="supcheck-note" rows="4" placeholder="Write your notes here — what you checked, anything management should know…"></textarea>
- ${open.length?`<label class="chk"><input type="checkbox" id="supcheck-close" checked> Close the open rigging supervisor request for this booth (${open.length} open)</label>`:''}
- <button class="good" style="width:100%;font-size:18px" onclick="supCheckSave()">✅ Confirm check complete</button>
- <button class="alt" style="width:100%" onclick="document.getElementById('${elId}').innerHTML=''">Cancel</button>
- ${supCheckLogHtml(booth,date)}
- </div>`;
- const inp=document.getElementById('supcheck-name');if(inp)inp.focus();
-}
-function supCheckFormDaily(i){const b=_boothList[i];if(b)supCheckForm('supcheck-daily-'+i,b.booth,cur.date)}
-function supCheckFormWhole(i){const b=_boothList[i];if(!b)return;
- const sel=document.getElementById('bd'+i);supCheckForm('supcheck-whole-'+i,b.booth,sel?sel.value:cur.date)}
-function supCheckSave(){const ctx=window._supCheckCtx;if(!ctx)return;
- const name=(document.getElementById('supcheck-name')?.value||'').trim();
- if(!name)return alert('Put the rigging supervisor name in first (pick from the list or type it).');
- const head=boothRows(ctx.date,ctx.booth)[0]||boothTemplate(ctx.booth)||{};
- const chk={id:'chk'+Date.now()+Math.random().toString(36).slice(2,7),
-  booth:ctx.booth,booth_no:head.booth_no||'',hall:head.hall||'',date:ctx.date,
-  name,kind:document.getElementById('supcheck-kind')?.value||'Initial check',
-  note:(document.getElementById('supcheck-note')?.value||'').trim(),t:Date.now()};
- S.supChecks=S.supChecks||[];S.supChecks.push(chk);
- if(!(S.riggingSupervisors||[]).some(n=>n.toLowerCase()===name.toLowerCase())){
-  S.riggingSupervisors=S.riggingSupervisors||[];S.riggingSupervisors.push(name)}
- let closed=0;
- if(document.getElementById('supcheck-close')?.checked){
-  openSupRequests(ctx.booth,ctx.date).forEach(r=>{r.status='done';r.doneAt=Date.now();r.doneBy=name;closed++;
-   supMsgToRequester(r,`✅ Rigging supervisor ${name} checked ${r.booth} — request done.`)});}
- notify('rigging-supervisor-check',`🦺 Rigging supervisor check: ${chk.booth} ${chk.booth_no} · Column ${chk.hall||'—'} (${chk.date}) — ${chk.kind} by ${name}${chk.note?' — '+chk.note:''}`);
- save();alert(`Check logged ✅ ${chk.booth} — ${chk.kind} by ${name}${closed?' · open supervisor request closed':''}. Not on the work ticket.`);
- render()}
-function supCheckLogHtml(booth,date){const list=supChecksFor(booth,date);
- if(!list.length)return'<p class="muted">No supervisor checks logged for this booth/day yet.</p>';
- return '<h3>Check log</h3>'+list.map(c=>`<p>✅ <b>${esc(c.kind||'Check')}</b> by <b>${esc(c.name)}</b>
-  <span class="muted">${esc(c.date)} ${new Date(c.t).toLocaleTimeString()}</span>
-  ${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):'<br><span class="muted">No notes written.</span>'}
-  ${(c.noteHistory||[]).map(h=>'<br><span class="muted">✏️ Note edited '+new Date(h.t).toLocaleString()+': “'+esc(h.old||'(blank)')+'” → “'+esc(h.new||'(blank)')+'”</span>').join('')}
-  <br><button class="alt" onclick="supCheckEditNote('${c.id}')">✏️ Edit notes</button></p>`).join('')}
-function supCheckBoothBlock(booth,date){
- return `<div class="card" style="margin:8px 0;border:2px solid #d97706">
- <h3>🦺 Rigging supervisor check <span class="pill">management only</span></h3>
- <p>Status: <b>${esc(supCheckLabel(booth,date))}</b><br>
- <span class="muted">Separate booth log — not on the work ticket.</span></p>
- <button class="warn" style="width:100%;font-size:18px" onclick="supCheckForm('supcheck-booth','${esc(booth).replace(/'/g,"\\'")}','${esc(date)}')">🦺 Rigging supervisor check</button>
- <div id="supcheck-booth"></div>
- ${supCheckLogHtml(booth,date)}
- </div>`}
-function supCheckMgmtBlock(){
- const booths=boothsOn(cur.date);
- const checked=booths.filter(h=>supChecksFor(h.booth,cur.date).length);
- const unchecked=booths.filter(h=>!supChecksFor(h.booth,cur.date).length);
- const log=supChecksFor(null,cur.date);
- return `<h3>🦺 Rigging supervisor checks — ${esc(cur.date)} <span class="pill">management only</span></h3>
- <p><b>${checked.length} of ${booths.length} booths checked</b> · <b>${unchecked.length} not checked</b>
- <span class="muted">Separate booth log — not on work tickets. Use Daily Booths for the check button on each booth.</span></p>
- ${unchecked.length?`<p class="amber"><b>Not checked yet:</b> ${unchecked.map(h=>esc(h.booth)).join(', ')}</p>`:'<p class="green"><b>All booths checked today ✅</b></p>'}
- ${log.length?log.map(c=>`<p>✅ <b>${esc(c.booth)}</b> ${esc(c.booth_no||'')} · Column ${esc(c.hall||'—')} — ${esc(c.kind||'Check')} by <b>${esc(c.name)}</b>
-  <span class="muted">${new Date(c.t).toLocaleTimeString()}</span>${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):''}</p>`).join('')
-  :'<p class="muted">No supervisor checks logged today yet.</p>'}
- <div class="row"><button class="alt" onclick="supCheckCopyLog()">📋 Copy today's check log</button>
- <button class="alt" onclick="supCheckExportCsv()">⬇️ Export all checks (CSV)</button></div>`}
-function supCheckLogText(date){const list=supChecksFor(null,date||cur.date);
- return 'Rigging supervisor checks — '+(date||cur.date)+'\n'+(list.length?list.map(c=>
-  `${c.booth} ${c.booth_no||''} · Column ${c.hall||'—'} · ${c.kind||'Check'} by ${c.name} · ${new Date(c.t).toLocaleTimeString()}${c.note?' · '+c.note:''}`).join('\n')
-  :'No checks logged.')}
-function supCheckCopyLog(){const t=supCheckLogText(cur.date);
- if(navigator.clipboard)navigator.clipboard.writeText(t);
- alert('Copied — paste anywhere.\n\n'+t)}
-function supCheckExportCsv(){const list=supChecksFor(null,null);
- const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv=['Date,Booth,Booth Number,Column,Check Type,Supervisor,Time,Note',
-  ...list.map(c=>[c.date,c.booth,c.booth_no,c.hall,c.kind||'Check',c.name,new Date(c.t).toLocaleString(),c.note].map(q).join(','))].join('\n');
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
- a.download='rigging-supervisor-checks.csv';a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-
-
-/* ===== PM CHECKS — MANAGEMENT SIDE ONLY (Richard 2026-12-24) =====
-   Same pattern as rigging supervisor checks: PM check button/status/log in
-   management only (Daily, Whole Show, management booth view, management
-   home). PM enters/selects name, optional note, timestamp, multiple per
-   booth/day. Separate log, NOT on work ticket, crew/lead don't see it. */
-function pmChecksFor(booth,date){return (S.pmChecks||[]).filter(c=>(!booth||c.booth===booth)&&(!date||c.date===date))
- .slice().sort((a,b)=>a.t-b.t)}
-function pmCheckLabel(booth,date){const list=pmChecksFor(booth,date);
- if(!list.length)return'Not checked';
- const last=list[list.length-1];
- return'Checked by '+last.name+' '+new Date(last.t).toLocaleTimeString()+(list.length>1?' · '+list.length+' checks':'')}
-function pmCheckSummary(booth){const list=pmChecksFor(booth,null);
- if(!list.length)return'Not checked yet';
- const last=list[list.length-1];
- return list.length+' check'+(list.length>1?'s':'')+' · last by '+last.name+' '+last.date+' '+new Date(last.t).toLocaleTimeString()}
-function pmNameOptions(){return [...new Set([...(S.pmNames||[]),
- ...S.tickets.map(t=>t.pm&&t.pm.name).filter(Boolean)])].sort()}
-function pmCheckForm(elId,booth,date){
- window._pmCheckCtx={booth,date,elId};
- const head=boothRows(date,booth)[0]||boothTemplate(booth)||{};
- const el=document.getElementById(elId);if(!el)return;
- el.innerHTML=`<div class="card" style="margin:8px 0;border:2px solid #2563eb">
- <h3>📋 PM check — ${esc(booth)}</h3>
- <p class="muted">Booth # ${esc(head.booth_no||'—')} · Column ${esc(head.hall||'—')} · ${esc(date)}<br>
- Management side only. This check is <b>not</b> on the work ticket.</p>
- <p>Current status: <b>${esc(pmCheckLabel(booth,date))}</b></p>
- <label>Check type</label><select id="pmcheck-kind">
-  <option>Initial check</option><option>Final check</option><option>Other check</option></select>
- <label>PM name</label>
- <input id="pmcheck-name" list="pmcheck-list" placeholder="Pick from list or type your name" autocomplete="off">
- <datalist id="pmcheck-list">${pmNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- <label>📝 Write notes</label><textarea id="pmcheck-note" rows="4" placeholder="Write your notes here — what you checked, anything management should know…"></textarea>
- <button class="good" style="width:100%;font-size:18px" onclick="pmCheckSave()">✅ Confirm PM check complete</button>
- <button class="alt" style="width:100%" onclick="document.getElementById('${elId}').innerHTML=''">Cancel</button>
- ${pmCheckLogHtml(booth,date)}
- </div>`;
- const inp=document.getElementById('pmcheck-name');if(inp)inp.focus();
-}
-function pmCheckFormDaily(i){const b=_boothList[i];if(b)pmCheckForm('pmcheck-daily-'+i,b.booth,cur.date)}
-function pmCheckFormWhole(i){const b=_boothList[i];if(!b)return;
- const sel=document.getElementById('bd'+i);pmCheckForm('pmcheck-whole-'+i,b.booth,sel?sel.value:cur.date)}
-function pmCheckSave(){const ctx=window._pmCheckCtx;if(!ctx)return;
- const name=(document.getElementById('pmcheck-name')?.value||'').trim();
- if(!name)return alert('Put the PM name in first (pick from the list or type it).');
- const head=boothRows(ctx.date,ctx.booth)[0]||boothTemplate(ctx.booth)||{};
- const chk={id:'pmchk'+Date.now()+Math.random().toString(36).slice(2,7),
-  booth:ctx.booth,booth_no:head.booth_no||'',hall:head.hall||'',date:ctx.date,
-  name,kind:document.getElementById('pmcheck-kind')?.value||'Initial check',
-  note:(document.getElementById('pmcheck-note')?.value||'').trim(),t:Date.now()};
- S.pmChecks=S.pmChecks||[];S.pmChecks.push(chk);
- if(!(S.pmNames||[]).some(n=>n.toLowerCase()===name.toLowerCase())){
-  S.pmNames=S.pmNames||[];S.pmNames.push(name)}
- notify('pm-check',`📋 PM check: ${chk.booth} ${chk.booth_no} · Column ${chk.hall||'—'} (${chk.date}) — ${chk.kind} by ${name}${chk.note?' — '+chk.note:''}`);
- save();alert(`PM check logged ✅ ${chk.booth} — ${chk.kind} by ${name}. Not on the work ticket.`);
- render()}
-function pmCheckLogHtml(booth,date){const list=pmChecksFor(booth,date);
- if(!list.length)return'<p class="muted">No PM checks logged for this booth/day yet.</p>';
- return '<h3>PM check log</h3>'+list.map(c=>`<p>✅ <b>${esc(c.kind||'Check')}</b> by <b>${esc(c.name)}</b>
-  <span class="muted">${esc(c.date)} ${new Date(c.t).toLocaleTimeString()}</span>
-  ${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):'<br><span class="muted">No notes written.</span>'}
-  ${(c.noteHistory||[]).map(h=>'<br><span class="muted">✏️ Note edited '+new Date(h.t).toLocaleString()+': “'+esc(h.old||'(blank)')+'” → “'+esc(h.new||'(blank)')+'”</span>').join('')}
-  <br><button class="alt" onclick="pmCheckEditNote('${c.id}')">✏️ Edit notes</button></p>`).join('')}
-function pmCheckBoothBlock(booth,date){
- return `<div class="card" style="margin:8px 0;border:2px solid #2563eb">
- <h3>📋 PM check <span class="pill">management only</span></h3>
- <p>Status: ${pmChecksFor(booth,date).length?'<span class="green"><b>'+esc(pmCheckLabel(booth,date))+'</b></span>':'<span class="amber"><b>⚠️ Not checked</b></span>'}<br>
- <span class="muted">Separate booth log — not on the work ticket.</span></p>
- <button style="width:100%;font-size:18px" onclick="pmCheckForm('pmcheck-booth','${esc(booth).replace(/'/g,"\\'")}','${esc(date)}')">📋 PM check</button>
- <div id="pmcheck-booth"></div>
- ${pmCheckLogHtml(booth,date)}
- </div>`}
-function pmCheckMgmtBlock(){
- const booths=boothsOn(cur.date);
- const checked=booths.filter(h=>pmChecksFor(h.booth,cur.date).length);
- const unchecked=booths.filter(h=>!pmChecksFor(h.booth,cur.date).length);
- const log=pmChecksFor(null,cur.date);
- return `<h3>📋 PM checks — ${esc(cur.date)} <span class="pill">management only</span></h3>
- <p><b>${checked.length} of ${booths.length} booths PM-checked</b> · <b>${unchecked.length} not checked</b>
- <span class="muted">Separate booth log — not on work tickets. Use Daily Booths for the PM check button on each booth.</span></p>
- ${unchecked.length?`<p class="amber"><b>⚠️ Not PM-checked yet:</b> ${unchecked.map(h=>esc(h.booth)).join(', ')}</p>`:'<p class="green"><b>All booths PM-checked today ✅</b></p>'}
- ${log.length?log.map(c=>`<p>✅ <b>${esc(c.booth)}</b> ${esc(c.booth_no||'')} · Column ${esc(c.hall||'—')} — ${esc(c.kind||'Check')} by <b>${esc(c.name)}</b>
-  <span class="muted">${new Date(c.t).toLocaleTimeString()}</span>${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):''}</p>`).join('')
-  :'<p class="muted">No PM checks logged today yet.</p>'}
- <div class="row"><button class="alt" onclick="pmCheckCopyLog()">📋 Copy today's PM check log</button>
- <button class="alt" onclick="pmCheckExportCsv()">⬇️ Export all PM checks (CSV)</button></div>`}
-function pmCheckLogText(date){const list=pmChecksFor(null,date||cur.date);
- return 'PM checks — '+(date||cur.date)+'\n'+(list.length?list.map(c=>
-  `${c.booth} ${c.booth_no||''} · Column ${c.hall||'—'} · ${c.kind||'Check'} by ${c.name} · ${new Date(c.t).toLocaleTimeString()}${c.note?' · '+c.note:''}`).join('\n')
-  :'No PM checks logged.')}
-function pmCheckCopyLog(){const t=pmCheckLogText(cur.date);
- if(navigator.clipboard)navigator.clipboard.writeText(t);
- alert('Copied — paste anywhere.\n\n'+t)}
-function pmCheckExportCsv(){const list=pmChecksFor(null,null);
- const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv=['Date,Booth,Booth Number,Column,Check Type,PM,Time,Note',
-  ...list.map(c=>[c.date,c.booth,c.booth_no,c.hall,c.kind||'Check',c.name,new Date(c.t).toLocaleString(),c.note].map(q).join(','))].join('\n');
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
- a.download='pm-checks.csv';a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-
-
-function supCheckEditNote(id){const c=(S.supChecks||[]).find(x=>x.id===id);if(!c)return;
- const v=prompt('Edit rigging supervisor check notes — '+c.booth+' by '+c.name,c.note||'');
- if(v===null)return;const nv=v.trim();if(nv===(c.note||''))return;
- c.noteHistory=c.noteHistory||[];c.noteHistory.push({old:c.note||'',new:nv,t:Date.now(),by:'Management'});
- c.note=nv;save();render()}
-function pmCheckEditNote(id){const c=(S.pmChecks||[]).find(x=>x.id===id);if(!c)return;
- const v=prompt('Edit PM check notes — '+c.booth+' by '+c.name,c.note||'');
- if(v===null)return;const nv=v.trim();if(nv===(c.note||''))return;
- c.noteHistory=c.noteHistory||[];c.noteHistory.push({old:c.note||'',new:nv,t:Date.now(),by:'Management'});
- c.note=nv;save();render()}
-
-
 /* ===== REPORTS — MANAGEMENT ONLY (PIN), by booth and by day (Richard) =====
    Everything in one place: crew/positions, check-ins/outs, tickets,
-   rigging supervisor + PM checks with notes, messages/requests, gear/cage,
+   messages/requests, gear/cage,
    finished status, accomplished notes. Crew/lead never see reports.
    Reports are separate from the work ticket. */
 function reportData(b,d){
@@ -1546,8 +1182,6 @@ function reportData(b,d){
   checkedIn:crew.filter(c=>c.in&&!c.out).length,checkedOut:crew.filter(c=>c.out).length,
   tickets,ticketFin:tickets.filter(t=>t.state==='finalized'||t.pm).length,
   ticketPend:tickets.filter(t=>!(t.state==='finalized'||t.pm)).length,
-  supChecks:supChecksFor(b,d),pmChecks:pmChecksFor(b,d),
-  supReqs:supRequestsFor(b,d),
   msgs:S.msgs.filter(m=>m.booth===b&&m.date===d),
   requests:S.requests.filter(r=>r.date===d&&(r.currentBooth===b||r.assignedBooth===b)),
   feedback:(S.feedback||[]).filter(f=>f.date===d&&f.booth===b),
@@ -1555,14 +1189,12 @@ function reportData(b,d){
   waiting:S.waiting.filter(m=>m.booth===b&&m.date===d),
   gear:gearStatus(d,b),pkg,finished:fin,
   accomplished:[fin&&fin.acc?fin.acc:'',...tickets.map(t=>t.acc||'')].filter(Boolean)}}
-function reportOpenCount(rd){return rd.supReqs.filter(r=>r.status!=='done').length
- +rd.requests.filter(r=>r.status==='Pending').length+rd.missing.filter(m=>m.status!=='found').length}
+function reportOpenCount(rd){return rd.requests.filter(r=>r.status==='Pending').length+rd.missing.filter(m=>m.status!=='found').length}
 function reportMatchesFilter(rd){
  const q=cur.reportQuery.trim().toLowerCase();
  if(q&&!(rd.booth.toLowerCase().includes(q)||String(rd.head.booth_no||'').toLowerCase().includes(q)
    ||rd.crew.some(c=>c.name.toLowerCase().includes(q))))return false;
  if(cur.reportFilter==='not-finished')return !rd.finished&&!(rd.tickets.length&&!rd.ticketPend);
- if(cur.reportFilter==='missing-checks')return !rd.supChecks.length||!rd.pmChecks.length;
  if(cur.reportFilter==='open-requests')return reportOpenCount(rd)>0;
  if(cur.reportFilter==='awaiting-tickets')return rd.ticketPend>0;
  return true}
@@ -1573,7 +1205,6 @@ function reportDayHtml(rd,open){
   · Column ${esc(rd.head.hall||'—')} · ${esc(rd.date)}<br>
   <span class="muted">${rd.filled}/${rd.total} filled · ${rd.checkedIn} checked in · ${rd.checkedOut} checked out ·
   ${rd.tickets.length} ticket${rd.tickets.length===1?'':'s'} (${rd.ticketFin} finalized${rd.ticketPend?', '+rd.ticketPend+' awaiting PM':''}) ·
-  🦺 ${rd.supChecks.length?'checked':'<b>not checked</b>'} · 📋 PM ${rd.pmChecks.length?'checked':'<b>not checked</b>'} ·
   ${rd.finished?'🏁 finished':'not finished'}${reportOpenCount(rd)?' · ⚠️ '+reportOpenCount(rd)+' open item(s)':''}</span></summary>
  <h3>Crew / positions</h3>
  ${rd.crew.length?`<table><tr><th>Position</th><th>Name</th><th>Present</th><th>In</th><th>Out</th></tr>
@@ -1590,14 +1221,6 @@ function reportDayHtml(rd,open){
    ${fin?(url?`<br>📄 <a href="${esc(url)}" target="_blank" rel="noopener">Work ticket PDF</a>`
      :'<br><span class="muted">PDF: '+esc(tk.pdfFilename||ticketPdfName(tk))+' (Drive link appears after backend wiring)</span>'):''}</p>`}).join('')
   :'<p class="muted">No tickets submitted.</p>'}
- <h3>🦺 Rigging supervisor checks (${rd.supChecks.length})</h3>
- ${rd.supChecks.length?rd.supChecks.map(c=>`<p>✅ <b>${esc(c.kind||'Check')}</b> by <b>${esc(c.name)}</b>
-   <span class="muted">${t(c.t)}</span>${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):''}</p>`).join('')
-  :'<p class="amber"><b>⚠️ Not checked</b></p>'}
- <h3>📋 PM checks (${rd.pmChecks.length})</h3>
- ${rd.pmChecks.length?rd.pmChecks.map(c=>`<p>✅ <b>${esc(c.kind||'Check')}</b> by <b>${esc(c.name)}</b>
-   <span class="muted">${t(c.t)}</span>${c.note?'<br>📝 <b>Notes:</b> '+esc(c.note):''}</p>`).join('')
-  :'<p class="amber"><b>⚠️ Not checked</b></p>'}
  <h3>🏁 Finished / accomplished</h3>
  ${rd.finished?`<p>✅ <b>${esc(rd.finished.status)}</b> by ${esc(rd.finished.by)} <span class="muted">${t(rd.finished.t)}</span>
    ${rd.finished.ret==='Yes'?'<br>Need to return: '+esc(rd.finished.left||''):''}
@@ -1613,7 +1236,6 @@ function reportDayHtml(rd,open){
  <h3>💬 Feedback (${rd.feedback.length})</h3>
  ${rd.feedback.length?rd.feedback.map(f=>`<p>${esc(fbCatLabel(f.category))} · ${esc(fbRoleLabel(f.role))}${f.name?' · '+esc(f.name):''}${f.stars?' · '+'★'.repeat(f.stars):''} · ${esc(f.status)}<br>${esc(f.message)}</p>`).join(''):'<p class="muted">No feedback for this booth/day.</p>'}
  <h3>💬 Messages / requests</h3>
- ${rd.supReqs.map(r=>`<p>🦺 Supervisor request — ${esc(r.reason)} (${esc(r.urgency)}) · ${esc(supStatusLabel(r))} · asked by ${esc(r.requester)}${r.note?'<br>Note: '+esc(r.note):''}</p>`).join('')}
  ${rd.requests.map(r=>`<p>🙋 ${esc(r.name)} (${esc(r.pos||'')}) — ${esc(r.status)}${r.assignedBooth?' → '+esc(r.assignedBooth):''}${r.note?'<br>Note: '+esc(r.note):''}</p>`).join('')}
  ${rd.msgs.length?rd.msgs.slice().reverse().map(m=>`<p><b>${esc(m.from)}</b> → <b>${m.to==='management'?'Management':m.toName?esc(m.toName):'Lead'}</b>
    <span class="muted">${t(m.t)}</span><br>${esc(m.text)}</p>`).join(''):'<p class="muted">No messages.</p>'}
@@ -1625,13 +1247,10 @@ function reportDayText(rd){
  ...rd.crew.map(c=>`  ${c.position}: ${c.name||'UNFILLED'}${c.in?' in '+t(c.in):''}${c.out?' out '+t(c.out):''}`),
  `Tickets: ${rd.tickets.length} (${rd.ticketFin} finalized, ${rd.ticketPend} awaiting PM)`,
  ...rd.tickets.map(tk=>`  ${ticketLabel(tk)} ${(tk.state==='finalized'||tk.pm)?'FINALIZED':'AWAITING PM'} lead ${tk.lead||''} client ${tk.client||''}${tk.acc?' — '+tk.acc:''}`),
- `Rigging supervisor check: ${rd.supChecks.length?rd.supChecks.map(c=>(c.kind||'Check')+' by '+c.name+' '+t(c.t)+(c.note?' — Notes: '+c.note:'')).join('; '):'NOT CHECKED'}`,
- `PM check: ${rd.pmChecks.length?rd.pmChecks.map(c=>(c.kind||'Check')+' by '+c.name+' '+t(c.t)+(c.note?' — Notes: '+c.note:'')).join('; '):'NOT CHECKED'}`,
  `Finished: ${rd.finished?rd.finished.status+' by '+rd.finished.by:'not finished'}`,
  ...rd.accomplished.map(a=>'Accomplished: '+a),
  `Gear: ${rd.gear}${rd.pkg&&rd.pkg.notes?' · Cage notes: '+rd.pkg.notes:''}`,
  ...rd.missing.map(m=>(m.status==='found'?'Missing gear FOUND: ':'Missing gear: ')+missingLabel(m)+' (reported by '+(m.by||'')+', '+(m.role||'lead')+(m.note?' — '+m.note:'')+(m.status==='found'?' — found by '+(m.resolvedBy||''):'' )+')'),
- ...rd.supReqs.map(r=>'Supervisor request: '+r.reason+' · '+supStatusLabel(r)),
  ...rd.requests.map(r=>'Request: '+r.name+' · '+r.status),
  ...rd.msgs.map(m=>'Message: '+m.from+' → '+(m.to==='management'?'Management':m.toName||'Lead')+': '+m.text)];
  return L.join('\n')}
@@ -1651,14 +1270,13 @@ function reportsView(){
   window._reportCsvRows=rds;
   const tot={tickets:rds.reduce((a,r)=>a+r.tickets.length,0),
    fin:rds.reduce((a,r)=>a+r.ticketFin,0),pend:rds.reduce((a,r)=>a+r.ticketPend,0),
-   sup:rds.filter(r=>r.supChecks.length).length,pm:rds.filter(r=>r.pmChecks.length).length,
    finished:rds.filter(r=>r.finished).length};
   body=`<label>Booth</label><input id="rep-booth" list="rep-booths" value="${esc(cur.reportBooth)}"
     onchange="cur.reportBooth=this.value;render()">
    <datalist id="rep-booths">${boothNames.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
    <p><span class="pill">${rds.length} day(s) shown</span><span class="pill">${tot.finished} finished</span>
    <span class="pill">${tot.tickets} tickets · ${tot.fin} finalized · ${tot.pend} awaiting PM</span>
-   <span class="pill">🦺 checked ${tot.sup}/${rds.length} days</span><span class="pill">📋 PM checked ${tot.pm}/${rds.length} days</span></p>
+</p>
    ${rds.map((rd,i)=>reportDayHtml(rd,i===rds.length-1)).join('')||'<p class="muted">Nothing matches.</p>'}`;
  }else{
   const d=cur.reportDate;
@@ -1670,14 +1288,11 @@ function reportsView(){
   const tot={booths:all.length,finished:all.filter(r=>r.finished).length,
    tickets:all.reduce((a,r)=>a+r.tickets.length,0),
    fin:all.reduce((a,r)=>a+r.ticketFin,0),pend:all.reduce((a,r)=>a+r.ticketPend,0),
-   sup:all.filter(r=>r.supChecks.length).length,pm:all.filter(r=>r.pmChecks.length).length,
    inNow:all.reduce((a,r)=>a+r.checkedIn,0),open:all.reduce((a,r)=>a+reportOpenCount(r),0),feedback:(S.feedback||[]).filter(f=>f.date===d).length,feedbackOpen:(S.feedback||[]).filter(f=>f.date===d&&f.status!=='done').length};
   body=`<label>Day</label><select onchange="cur.reportDate=this.value;render()">
     ${dates.map(x=>`<option ${x===d?'selected':''}>${x}</option>`).join('')}</select>
    <p><span class="pill">${tot.booths} booths</span><span class="pill">🏁 ${tot.finished} finished</span>
    <span class="pill">${tot.tickets} tickets · ${tot.fin} finalized · ${tot.pend} awaiting PM</span>
-   <span class="pill">🦺 supervisor-checked ${tot.sup}/${tot.booths}</span>
-   <span class="pill">📋 PM-checked ${tot.pm}/${tot.booths}</span>
    <span class="pill">✅ ${tot.inNow} crew checked in</span><span class="pill">⚠️ ${tot.open} open requests/items</span><span class="pill">💬 ${tot.feedback} feedback (${tot.feedbackOpen} open)</span></p>
    <p class="muted">Showing ${rds.length} of ${all.length} booths. Tap a booth to expand everything.</p>
    ${rds.map(rd=>reportDayHtml(rd,false)).join('')||'<p class="muted">Nothing matches.</p>'}`;
@@ -1691,8 +1306,7 @@ function reportsView(){
  <div class="noprint"><label>Search booth / number / crew name</label>
  <input value="${esc(cur.reportQuery)}" placeholder="Search…" oninput="cur.reportQuery=this.value;clearTimeout(window._repT);window._repT=setTimeout(render,350)">
  <label>Filter</label><select onchange="cur.reportFilter=this.value;render()">
-  ${[['all','Everything'],['not-finished','Not finished'],['missing-checks','Missing supervisor or PM check'],
-     ['open-requests','Open requests / missing gear'],['awaiting-tickets','Tickets awaiting PM']]
+  ${[['all','Everything'],['not-finished','Not finished'],['open-requests','Open requests / missing gear'],['awaiting-tickets','Tickets awaiting PM']]
     .map(([v,l])=>`<option value="${v}" ${cur.reportFilter===v?'selected':''}>${l}</option>`).join('')}
  </select>
  <div class="row"><button class="alt" onclick="window.print()">🖨 Print report</button>
@@ -1708,14 +1322,9 @@ function reportCopy(){const t=window._reportText||'';
 function reportCsv(){const rds=window._reportCsvRows||[];
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const head=['Date','Booth','Booth Number','Column','Crew Filled','Crew Total','Checked In','Checked Out',
-  'Tickets','Tickets Finalized','Tickets Awaiting PM','Rigging Supervisor Check','Supervisor Notes',
-  'PM Check','PM Notes','Finished','Accomplished','Gear','Missing Gear Open','Missing Gear Found','Open Items'];
+  'Tickets','Tickets Finalized','Tickets Awaiting PM','Finished','Accomplished','Gear','Missing Gear Open','Missing Gear Found','Open Items'];
  const lines=[head.join(',')].concat(rds.map(rd=>[rd.date,rd.booth,rd.head.booth_no||'',rd.head.hall||'',
   rd.filled,rd.total,rd.checkedIn,rd.checkedOut,rd.tickets.length,rd.ticketFin,rd.ticketPend,
-  rd.supChecks.length?rd.supChecks.map(c=>c.name+' '+new Date(c.t).toLocaleTimeString()).join('; '):'NOT CHECKED',
-  rd.supChecks.map(c=>c.note).filter(Boolean).join(' | '),
-  rd.pmChecks.length?rd.pmChecks.map(c=>c.name+' '+new Date(c.t).toLocaleTimeString()).join('; '):'NOT CHECKED',
-  rd.pmChecks.map(c=>c.note).filter(Boolean).join(' | '),
   rd.finished?rd.finished.status:'Not finished',rd.accomplished.join(' | '),rd.gear,rd.missing.filter(m=>m.status!=='found').map(m=>missingLabel(m)+' ('+(m.by||'')+', '+(m.role||'lead')+')').join(' | '),rd.missing.filter(m=>m.status==='found').map(m=>missingLabel(m)+' found by '+(m.resolvedBy||'')).join(' | '),reportOpenCount(rd)].map(q).join(',')));
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));
@@ -1726,8 +1335,8 @@ function reportCsv(){const rds=window._reportCsvRows||[];
 
 /* ===== GIVE FEEDBACK — for CES, improve the site (Richard 2026-12-24) =====
    Visible on crew card, lead view, cage view, and management.
-   Not for urgent booth issues: UI tells people to message management /
-   request rigging supervisor instead. Management reads it in the
+   Not for urgent booth issues: UI tells people to message management
+   instead. Management reads it in the
    Feedback inbox on the management home page. */
 const FB_CATS=[['idea','💡 Idea'],['bug','🐞 Bug / broken'],['confusing','😕 Confusing'],['works-great','⭐ Works great'],['other','💬 Other']];
 const FB_ROLES=[['crew','Crew'],['lead','Lead'],['cage','Cage'],['management','Management']];
@@ -1743,7 +1352,7 @@ function feedbackForm(ctx,role,booth){
  el.innerHTML=`<div class="card" style="margin:8px 0;border:2px solid #2563eb">
  <h3>💬 Give feedback</h3>
  <p class="muted">CES feedback to improve this site — ideas, bugs, confusing bits, or what works great.
- <b>Urgent booth issue?</b> Don't use this form — message management or request a rigging supervisor instead.</p>
+ <b>Urgent booth issue?</b> Don't use this form — message management instead.</p>
  <label>Your name (optional)</label>
  <input id="fb-name-${ctx}" autocomplete="off" placeholder="Optional — leave blank to stay anonymous" value="${esc(knownName)}">
  <label>Your role</label>
@@ -1798,7 +1407,7 @@ function feedbackInboxBlock(){
   (cur.fbRole==='all'||f.role===cur.fbRole));
  const catCounts={};all.forEach(f=>catCounts[f.category]=(catCounts[f.category]||0)+1);
  return `<h3>💬 Feedback inbox (${open.length} open · ${unread.length} new · ${all.length} total)</h3>
- <p class="muted">CES site feedback from crew, leads, cage, and management. Urgent booth issues should come through messages / rigging supervisor requests, not here.</p>
+ <p class="muted">CES site feedback from crew, leads, cage, and management. Urgent booth issues should come through messages, not here.</p>
  <p>${FB_CATS.map(([v,l])=>`<span class="pill">${l}: ${catCounts[v]||0}</span>`).join('')}</p>
  <div class="row">
  <select onchange="cur.fbShow=this.value;render()">
@@ -1852,16 +1461,13 @@ function mgmtView(){
  $('#app').innerHTML=`<button class="alt" onclick="cur.view='home';render()">← Back</button>
  <div class="card"><div class="big">🔐 Management — ${cur.date}</div>${dateSel()}
  <p><span class="pill">${booths.length} booths</span><span class="pill">${fin.length} finished</span>
- <span class="pill">${unread} new notifications</span><span class="pill">${floaters.length} assignment requests</span><span class="pill">🦺 ${openSupRequests(null,cur.date).length} open supervisor requests</span><span class="pill">🦺 ${booths.filter(h=>supChecksFor(h.booth,cur.date).length).length} of ${booths.length} booths supervisor-checked</span><span class="pill">📋 ${booths.filter(h=>pmChecksFor(h.booth,cur.date).length).length} of ${booths.length} booths PM-checked</span><span class="pill">💬 ${(S.feedback||[]).filter(f=>f.status!=='done').length} open feedback</span><span class="pill">🧩 ${(S.missing||[]).filter(m=>m.date===cur.date&&m.status!=='found').length} missing gear open</span></p>
+ <span class="pill">${unread} new notifications</span><span class="pill">${floaters.length} assignment requests</span><span class="pill">💬 ${(S.feedback||[]).filter(f=>f.status!=='done').length} open feedback</span><span class="pill">🧩 ${(S.missing||[]).filter(m=>m.date===cur.date&&m.status!=='found').length} missing gear open</span></p>
  <div class="row"><button style="width:100%" onclick="cur.boothTab='whole';cur.view='booths';render()">🏢 Whole Show Booths</button>
  <button style="width:100%" onclick="cur.boothTab='daily';cur.view='booths';render()">📅 Daily Booths</button></div>
  <button class="warn" style="width:100%" onclick="cur.view='early';render()">➕ Add booth day<br><span style="font-size:14px;font-weight:600">Early start or extra day</span></button>
  <button style="width:100%;font-size:19px" onclick="cur.view='reports';render()">📊 Reports — by booth / by day</button>
  ${feedbackButton('mgmt','management','')}
  ${pushCard()}
- ${supQueueBlock()}
- ${supCheckMgmtBlock()}
- ${pmCheckMgmtBlock()}
  ${alerts.length?`<h3>⏰ Time alerts</h3>${alerts.map(a=>`<p>${a.msg}<br><b>${esc(a.b)}</b> · Lead: ${esc(a.lead)}</p>`).join('')}`:'<p class="green">No booths near/over allotted time.</p>'}
  <h3>🏁 Booths finished (${fin.length} of ${booths.length})</h3>
  ${booths.map(h=>{const f=S.finished[key(cur.date,h.booth)];
